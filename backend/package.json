@@ -22,7 +22,8 @@
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "migration:generate": "nest build && typeorm migration:generate -d dist/data-source.js",
     "migration:run": "nest build && typeorm migration:run -d dist/data-source.js",
-    "migration:revert": "typeorm migration:revert -d dist/data-source.js"
+    "migration:revert": "typeorm migration:revert -d dist/data-source.js",
+    "seed": "nest build && node dist/seeds/seed.js"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",
