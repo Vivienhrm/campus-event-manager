@@ -1,9 +1,10 @@
 // Fills the database with demo data. Development and demo only.
 import dataSource from '../data-source.js';
 import type { Seeder } from './seeder.js';
+import { usersSeeder } from './users.seeder.js';
 
 // Users before the events that reference them
-const seeders: Seeder[] = [];
+const seeders: Seeder[] = [usersSeeder];
 
 if (process.env.NODE_ENV === 'production') {
   console.error('Seed refused: NODE_ENV=production.');
