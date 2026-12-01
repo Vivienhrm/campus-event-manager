@@ -10,6 +10,35 @@ services:
       - '${DB_PORT}:3306'
     volumes:
       - db_data:/var/lib/mysql
+    # "healthy" only once MySQL accepts TCP connections
+    healthcheck:
+      test: ['CMD-SHELL', 'mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build: ./backend
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    ports:
+      - '${BACKEND_PORT:-3000}:3000'
+    depends_on:
+      db:
+        condition: service_healthy
+    # Apply pending migrations, then start the API
+    command: sh -c "node_modules/.bin/typeorm migration:run -d dist/data-source.js && node dist/main.js"
+
+  frontend:
+    build: ./frontend
+    ports:
+      - '${FRONTEND_PORT:-8080}:80'
+    depends_on:
+      - backend
 
 volumes:
   db_data:
