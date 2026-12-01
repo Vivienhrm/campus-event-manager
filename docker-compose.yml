@@ -33,5 +33,12 @@ services:
     # Apply pending migrations, then start the API
     command: sh -c "node_modules/.bin/typeorm migration:run -d dist/data-source.js && node dist/main.js"
 
+  frontend:
+    build: ./frontend
+    ports:
+      - '${FRONTEND_PORT:-8080}:80'
+    depends_on:
+      - backend
+
 volumes:
   db_data:
