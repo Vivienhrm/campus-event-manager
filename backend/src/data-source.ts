@@ -1,4 +1,4 @@
-// Only used by the TypeORM CLI (migration generation and execution).
+// Only used by the TypeORM CLI (migrations) and by the seed script.
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import 'reflect-metadata';
