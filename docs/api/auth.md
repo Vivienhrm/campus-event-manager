@@ -47,14 +47,26 @@ Corps :
 
 Réponses :
 
-| Code | Corps | Cas |
-|---|---|---|
-| **201** | `User` | compte créé, rôle `MEMBER` |
-| **400** | erreur (liste) | champ manquant ou invalide |
-| **409** | erreur | e-mail déjà utilisé |
-
 L'inscription ne connecte pas : le frontend enchaîne avec `POST /api/auth/login`.
 
+| Cas | Code | Réponse |
+|---|---|---|
+| Compte créé (e-mail mis en minuscules, rôle `MEMBER`) | **201** | `{ id, email, firstName, lastName, role }` |
+| Champ manquant ou invalide | **400** | `message` : liste des erreurs |
+| Champ inconnu (ex. `role`) | **400** | `"property role should not exist"` |
+| E-mail déjà utilisé (quelle que soit la casse) | **409** | `"Email already in use"` |
+
+\
+**Exemples de réponses :**
+
+`Cas : Compte créé`
+![alt text](auth_201.png)
+
+`Cas : Email déjà utilisé`
+![alt text](auth_same_email.png)
+
+`Cas : Longeur de mot de passe invalide`
+![alt text](auth_invalid_password_length.png)
 ## `POST /api/auth/login` — se connecter (US04)
 
 Accès : public.
