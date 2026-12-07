@@ -11,6 +11,7 @@ import { AuthController } from './auth.controller.js';
     UsersModule,
     // JwtService signs and verifies tokens with the secret from .env
     JwtModule.registerAsync({
+      global: true,
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
         secret: config.getOrThrow<string>('JWT_SECRET'),
