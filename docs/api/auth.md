@@ -34,7 +34,7 @@ Référence commune backend / frontend. Toute modification de ce contrat se déc
 
 ## `POST /api/auth/register` — créer un compte (US03)
 
-Accès : public.
+Accès : *public*
 
 Corps :
 
@@ -59,17 +59,17 @@ L'inscription ne connecte pas : le frontend enchaîne avec `POST /api/auth/login
 \
 **Exemples de réponses :**
 
-`Cas : Compte créé`
-![alt text](auth_201.png)
+`Cas : Compte créé`\
+![alt text](auth/register/auth_register_201.png)
 
-`Cas : Email déjà utilisé`
-![alt text](auth_same_email.png)
+`Cas : Email déjà utilisé`\
+![alt text](auth/register/auth_register_same_email.png)
 
-`Cas : Longeur de mot de passe invalide`
-![alt text](auth_invalid_password_length.png)
+`Cas : Longeur de mot de passe invalide`\
+![alt text](auth/register/auth_register_invalid_password_length.png)
 ## `POST /api/auth/login` — se connecter (US04)
 
-Accès : public.
+Accès : *public*
 
 Corps :
 
@@ -93,25 +93,49 @@ Le jeton (`accessToken`) est à stocker côté frontend et à renvoyer dans l'en
 \
 **Exemples de réponses :**
 
-`Cas : Connexion réussie`
-![alt text](auth_login_200.png)
+`Cas : Connexion réussie`\
+![alt text](auth/login/auth_login_200.png)
 
-`Cas : Mot de passe faux`
-![alt text](auth_login_wrong_password.png)
+`Cas : Mot de passe faux`\
+![alt text](auth/login/auth_login_wrong_password.png)
 
-`Cas : E-mail inconnu`
-![alt text](auth_login_unknown_email.png)
+`Cas : E-mail inconnu`\
+![alt text](auth/login/auth_login_unknown_email.png)
 
-`Cas : Champ manquant ou e-mail mal formé`
-![alt text](auth_login_invalid_body.png)
+`Cas : Champ manquant ou e-mail mal formé`\
+![alt text](auth/login/auth_login_invalid_body.png)
 
 ## `GET /api/users/me` — mon profil
 
-Accès : connecté (`Authorization: Bearer <accessToken>`).
+Accès : *connecté* 
 
-| Code | Corps | Cas |
-|---|---|---|
-| **200** | `User` | jeton valide |
-| **401** | erreur | jeton absent, invalide ou expiré |
+En-tête obligatoire :
+
+```
+Authorization: Bearer <accessToken>
+```
+
+Pas de corps. Le profil renvoyé est relu en base (données à jour), pas copié depuis le jeton.
+
+Réponses :
 
 Sur un 401, le frontend supprime le jeton et renvoie vers la page de connexion.
+
+| Cas | Code | Réponse |
+|---|---|---|
+| Jeton valide | **200** | `{ id, email, firstName, lastName, role }` |
+| Pas d'en-tête `Authorization`, ou pas au format `Bearer <jeton>` | **401** | `"Missing token"` |
+| Jeton falsifié (signature invalide) ou expiré | **401** | `"Invalid or expired token"` |
+| Jeton valide mais compte supprimé entre-temps | **401** | `"User no longer exists"` |
+
+\
+**Exemples de réponses :**
+
+`Cas : Profil renvoyé`\
+![alt text](auth/users_me/users_me_200.png)
+
+`Cas : Sans jeton`\
+![alt text](auth/users_me/users_me_missing_token.png)
+
+`Cas : Jeton invalide ou expiré`\
+![alt text](auth/users_me/users_me_invalid_token.png)
