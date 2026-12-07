@@ -73,19 +73,37 @@ Accès : public.
 
 Corps :
 
-```json
-{ "email": "marie@univ-pau.fr", "password": "motdepasse" }
-```
+| Champ | Type | Règle |
+|---|---|---|
+| `email` | string | e-mail valide (la casse n'a pas d'importance) |
+| `password` | string | non vide |
 
 Réponses :
 
-| Code | Corps | Cas |
-|---|---|---|
-| **200** | `{ "accessToken": "<JWT>", "user": User }` | identifiants corrects |
-| **400** | erreur (liste) | champ manquant |
-| **401** | erreur | e-mail inconnu ou mot de passe faux (même message dans les deux cas) |
+Le jeton (`accessToken`) est à stocker côté frontend et à renvoyer dans l'en-tête `Authorization: Bearer <accessToken>` sur les routes protégées. Il expire après `JWT_EXPIRES_IN` secondes (par défaut 3600, soit 1 h) : il faut alors se reconnecter. Le frontend ne le décode pas.
 
-Le jeton expire après une durée fixée par le backend (`JWT_EXPIRES_IN`, par défaut 1 h). Le frontend ne le décode pas : il le stocke et le renvoie.
+| Cas | Code | Réponse |
+|---|---|---|
+| Identifiants corrects | **200** | `{ accessToken, user: { id, email, firstName, lastName, role } }` |
+| Champ manquant ou e-mail mal formé | **400** | `message` : liste des erreurs |
+| Champ inconnu | **400** | `"property <champ> should not exist"` |
+| Mot de passe faux | **401** | `"Invalid credentials"` |
+| E-mail inconnu | **401** | `"Invalid credentials"` (même message : l'API ne révèle pas quels e-mails ont un compte) |
+
+\
+**Exemples de réponses :**
+
+`Cas : Connexion réussie`
+![alt text](auth_login_200.png)
+
+`Cas : Mot de passe faux`
+![alt text](auth_login_wrong_password.png)
+
+`Cas : E-mail inconnu`
+![alt text](auth_login_unknown_email.png)
+
+`Cas : Champ manquant ou e-mail mal formé`
+![alt text](auth_login_invalid_body.png)
 
 ## `GET /api/users/me` — mon profil
 

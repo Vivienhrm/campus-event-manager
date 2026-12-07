@@ -44,7 +44,7 @@ Si vous souhaitez en savoir plus ou que vous voulez manipuler l'api nous vous in
 | Route | US | Accès | État |
 |---|---|---|---|
 | `POST /api/auth/register` | US03 | public | ✅ |
-| `POST /api/auth/login` | US04 | public | à venir |
+| `POST /api/auth/login` | US04 | public | ✅ |
 | `GET /api/users/me` | — | connecté (JWT) | à venir |
 
 ### `POST /api/auth/register` — créer un compte (US03)
