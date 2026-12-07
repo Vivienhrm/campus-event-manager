@@ -6,7 +6,8 @@ import { AuthService } from './auth.service.js';
 describe('AuthController', () => {
   let controller: AuthController;
   // Fake AuthService: the controller only passes the body on and returns the result
-  const authService = { register: vi.fn() };
+  const authService = { register: vi.fn(), login: vi.fn() };
+  const user = { id: 1, email: 'marie@univ-pau.fr', firstName: 'Marie', lastName: 'Dupont', role: Role.MEMBER };
 
   beforeEach(async () => {
     vi.clearAllMocks();
@@ -20,10 +21,17 @@ describe('AuthController', () => {
 
   it('register passes the body to AuthService and returns the created user', async () => {
     const dto = { email: 'marie@univ-pau.fr', password: 'motdepasse', firstName: 'Marie', lastName: 'Dupont' };
-    const created = { id: 1, email: dto.email, firstName: 'Marie', lastName: 'Dupont', role: Role.MEMBER };
-    authService.register.mockResolvedValue(created);
+    authService.register.mockResolvedValue(user);
 
-    expect(await controller.register(dto)).toEqual(created);
+    expect(await controller.register(dto)).toEqual(user);
     expect(authService.register).toHaveBeenCalledWith(dto);
+  });
+
+  it('login passes the body to AuthService and returns the token and user', async () => {
+    const dto = { email: 'marie@univ-pau.fr', password: 'motdepasse' };
+    authService.login.mockResolvedValue({ accessToken: 'jwt', user });
+
+    expect(await controller.login(dto)).toEqual({ accessToken: 'jwt', user });
+    expect(authService.login).toHaveBeenCalledWith(dto);
   });
 });

@@ -1,4 +1,5 @@
-import { ConflictException } from '@nestjs/common';
+import { ConflictException, UnauthorizedException } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import { Test, TestingModule } from '@nestjs/testing';
 import bcrypt from 'bcryptjs';
 import { Role } from '../users/user.entity.js';
@@ -7,24 +8,29 @@ import { AuthService } from './auth.service.js';
 
 describe('AuthService', () => {
   let service: AuthService;
-  // Fake UsersService: no database
+  // Fakes: no database, no real signing
   const usersService = {
     findByEmail: vi.fn(),
     create: vi.fn((data) => Promise.resolve({ id: 1, role: Role.MEMBER, createdAt: new Date(), ...data })),
   };
-
-  const dto = { email: ' Marie@Univ-Pau.fr ', password: 'motdepasse', firstName: 'Marie', lastName: 'Dupont' };
+  const jwtService = { signAsync: vi.fn().mockResolvedValue('signed.jwt.token') };
 
   beforeEach(async () => {
     vi.clearAllMocks();
     const module: TestingModule = await Test.createTestingModule({
-      providers: [AuthService, { provide: UsersService, useValue: usersService }],
+      providers: [
+        AuthService,
+        { provide: UsersService, useValue: usersService },
+        { provide: JwtService, useValue: jwtService },
+      ],
     }).compile();
 
     service = module.get<AuthService>(AuthService);
   });
 
   describe('register', () => {
+    const dto = { email: ' Marie@Univ-Pau.fr ', password: 'motdepasse', firstName: 'Marie', lastName: 'Dupont' };
+
     it('creates a MEMBER account and returns it without the password hash', async () => {
       usersService.findByEmail.mockResolvedValue(null);
       const user = await service.register(dto);
@@ -50,6 +56,42 @@ describe('AuthService', () => {
       usersService.findByEmail.mockResolvedValue({ id: 2 });
       await expect(service.register(dto)).rejects.toBeInstanceOf(ConflictException);
       expect(usersService.create).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('login', () => {
+    const storedUser = async () => ({
+      id: 3,
+      email: 'marie@univ-pau.fr',
+      firstName: 'Marie',
+      lastName: 'Dupont',
+      role: Role.MEMBER,
+      passwordHash: await bcrypt.hash('motdepasse', 4),
+    });
+
+    it('returns a token and the public user for valid credentials', async () => {
+      usersService.findByEmail.mockResolvedValue(await storedUser());
+      const result = await service.login({ email: 'Marie@Univ-Pau.fr', password: 'motdepasse' });
+
+      expect(usersService.findByEmail).toHaveBeenCalledWith('marie@univ-pau.fr');
+      expect(jwtService.signAsync).toHaveBeenCalledWith({ sub: 3, role: Role.MEMBER });
+      expect(result.accessToken).toBe('signed.jwt.token');
+      expect(result.user).not.toHaveProperty('passwordHash');
+    });
+
+    it('refuses a wrong password with a 401', async () => {
+      usersService.findByEmail.mockResolvedValue(await storedUser());
+      await expect(service.login({ email: 'marie@univ-pau.fr', password: 'mauvais-mdp' })).rejects.toBeInstanceOf(
+        UnauthorizedException,
+      );
+      expect(jwtService.signAsync).not.toHaveBeenCalled();
+    });
+
+    it('refuses an unknown email with the same 401', async () => {
+      usersService.findByEmail.mockResolvedValue(null);
+      await expect(service.login({ email: 'inconnu@univ-pau.fr', password: 'motdepasse' })).rejects.toThrow(
+        'Invalid credentials',
+      );
     });
   });
 });

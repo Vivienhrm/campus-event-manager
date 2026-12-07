@@ -1,6 +1,7 @@
 import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import { PublicUser } from '../users/public-user.js';
 import { AuthService } from './auth.service.js';
+import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
 
 // Routes under /api/auth (contract: docs/api/auth.md)
@@ -13,5 +14,12 @@ export class AuthController {
   @HttpCode(HttpStatus.CREATED)
   register(@Body() dto: RegisterDto): Promise<PublicUser> {
     return this.authService.register(dto);
+  }
+
+  // US04 — POST /api/auth/login → 200 + { accessToken, user }, 400 invalid body, 401 wrong credentials
+  @Post('login')
+  @HttpCode(HttpStatus.OK) // a POST answers 201 by default; logging in creates nothing
+  login(@Body() dto: LoginDto): Promise<{ accessToken: string; user: PublicUser }> {
+    return this.authService.login(dto);
   }
 }
