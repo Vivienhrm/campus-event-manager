@@ -69,16 +69,26 @@ function postJson(body: object): RequestInit {
 async function submit() {
   if (busy.value) return
 
-  // Le bouton « Se connecter » attend que la route login soit prête.
-  if (mode.value === 'login') {
-    message.value = 'La connexion sera disponible prochainement.'
-    return
-  }
-
   busy.value = true
   message.value = ''
 
   try {
+
+    if (mode.value === 'login') {
+  const result = await api<LoginResponse>(
+    '/auth/login',
+    postJson({
+      email: email.value.trim(),
+      password: password.value,
+    })
+  )
+
+  sessionStorage.setItem(tokenKey, result.accessToken)
+  session.value = result.user
+  password.value = ''
+
+  return
+}
     await api<User>('/auth/register', postJson({
       firstName: firstName.value.trim(),
       lastName: lastName.value.trim(),
