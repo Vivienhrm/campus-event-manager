@@ -32,6 +32,11 @@ export class User {
   @Column({ type: 'enum', enum: Role, default: Role.MEMBER })
   role: Role;
 
+  // Copied into every JWT at login. Logging out increments it,
+  // so every token issued before is refused by AuthGuard.
+  @Column({ type: 'int', default: 0 })
+  tokenVersion: number;
+
   @CreateDateColumn()
   createdAt: Date;
 }
