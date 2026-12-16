@@ -46,6 +46,7 @@ Si vous souhaitez en savoir plus ou que vous voulez manipuler l'api nous vous in
 | `POST /api/auth/register` | US03 | public | ✅ |
 | `POST /api/auth/login` | US04 | public | ✅ |
 | `GET /api/users/me` | — | connecté (JWT) | ✅ |
+| `POST /api/auth/logout` | — | connecté (JWT) | ✅ |
 
 ### `POST /api/auth/register` — créer un compte (US03)
 

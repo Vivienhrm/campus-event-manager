@@ -9,7 +9,7 @@ Référence commune backend / frontend. Toute modification de ce contrat se déc
 - Une route protégée exige l'en-tête `Authorization: Bearer <accessToken>`.
 - `passwordHash` n'apparaît jamais dans une réponse.
 - `role` vaut `MEMBER`, `ORGANIZER`, `ADMIN` ou `SUPERADMIN`. Un nouveau compte est `MEMBER`.
-- La déconnexion se fait côté frontend uniquement : le jeton est supprimé du navigateur. Il n'y a pas de route `logout`.
+- Déconnexion : le frontend appelle `POST /api/auth/logout` (révoque tous les jetons de l'utilisateur), puis supprime le jeton du navigateur. Si l'appel échoue, il le supprime quand même.
 
 ### Objet `User` (renvoyé par l'API)
 
@@ -105,6 +105,36 @@ Le jeton (`accessToken`) est à stocker côté frontend et à renvoyer dans l'en
 `Cas : Champ manquant ou e-mail mal formé`\
 ![alt text](auth/login/auth_login_invalid_body.png)
 
+## `POST /api/auth/logout` — se déconnecter
+
+Accès : connecté. En-tête obligatoire :
+
+```
+Authorization: Bearer <accessToken>
+```
+
+Pas de corps. La déconnexion révoque **tous** les jetons de l'utilisateur (tous ses appareils et onglets) : chaque jeton porte la version de session de l'utilisateur, et cette version change à la déconnexion. Un jeton émis avant est ensuite refusé partout (401).
+
+Réponses :
+
+| Cas | Code | Réponse |
+|---|---|---|
+| Déconnexion réussie | **204** | pas de corps |
+| Pas d'en-tête `Authorization`, ou pas au format `Bearer <jeton>` | **401** | `"Missing token"` |
+| Jeton falsifié, expiré ou déjà révoqué | **401** | `"Invalid or expired token"` |
+
+\
+**Exemples de réponses :**
+
+`Cas : Déconnexion réussie`
+![alt text](auth/logout/auth_logout_204.png)
+
+`Cas : Jeton déjà révoqué (même jeton réutilisé après la déconnexion)`
+![alt text](auth/logout/auth_logout_revoked_token.png)
+
+`Cas : Sans jeton`
+![alt text](auth/logout/auth_logout_missing_token.png)
+
 ## `GET /api/users/me` — mon profil
 
 Accès : *connecté* 
@@ -125,8 +155,7 @@ Sur un 401, le frontend supprime le jeton et renvoie vers la page de connexion.
 |---|---|---|
 | Jeton valide | **200** | `{ id, email, firstName, lastName, role }` |
 | Pas d'en-tête `Authorization`, ou pas au format `Bearer <jeton>` | **401** | `"Missing token"` |
-| Jeton falsifié (signature invalide) ou expiré | **401** | `"Invalid or expired token"` |
-| Jeton valide mais compte supprimé entre-temps | **401** | `"User no longer exists"` |
+| Jeton falsifié, expiré, révoqué par une déconnexion, ou compte supprimé | **401** | `"Invalid or expired token"` |
 
 \
 **Exemples de réponses :**
