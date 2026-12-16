@@ -1,6 +1,7 @@
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import type { Request } from 'express';
+import { UsersService } from '../users/users.service.js';
 import type { JwtPayload } from './auth.service.js';
 
 export interface AuthenticatedRequest extends Request {
@@ -11,7 +12,10 @@ export interface AuthenticatedRequest extends Request {
 // A route without it stays public (visitors).
 @Injectable()
 export class AuthGuard implements CanActivate {
-  constructor(private readonly jwtService: JwtService) {}
+  constructor(
+    private readonly jwtService: JwtService,
+    private readonly usersService: UsersService,
+  ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
@@ -21,13 +25,21 @@ export class AuthGuard implements CanActivate {
       throw new UnauthorizedException('Missing token'); // 401
     }
 
+    let payload: JwtPayload;
     try {
       // Checks the signature jwt and the expiration date
-      request.user = await this.jwtService.verifyAsync<JwtPayload>(token);
+      payload = await this.jwtService.verifyAsync<JwtPayload>(token);
     } catch {
       throw new UnauthorizedException('Invalid or expired token'); // 401
     }
 
+    // Revoked token: the account was deleted, or the user logged out since (tokenVersion changed)
+    const user = await this.usersService.findById(payload.sub);
+    if (!user || user.tokenVersion !== payload.ver) {
+      throw new UnauthorizedException('Invalid or expired token'); // 401
+    }
+
+    request.user = payload;
     return true;
   }
 

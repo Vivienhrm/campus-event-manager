@@ -1,5 +1,6 @@
-import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Post, Req, UseGuards } from '@nestjs/common';
 import { PublicUser } from '../users/public-user.js';
+import { AuthGuard, type AuthenticatedRequest } from './auth.guard.js';
 import { AuthService } from './auth.service.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
@@ -21,5 +22,14 @@ export class AuthController {
   @HttpCode(HttpStatus.OK) // a POST answers 201 by default; logging in creates nothing
   login(@Body() dto: LoginDto): Promise<{ accessToken: string; user: PublicUser }> {
     return this.authService.login(dto);
+  }
+
+  // POST /api/auth/logout → 204, 401 without a valid token
+  // Revokes every token of the user: the frontend must also forget its own
+  @Post('logout')
+  @UseGuards(AuthGuard)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  logout(@Req() request: AuthenticatedRequest): Promise<void> {
+    return this.authService.logout(request.user.sub);
   }
 }

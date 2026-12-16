@@ -1,12 +1,13 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { Role } from '../users/user.entity.js';
 import { AuthController } from './auth.controller.js';
+import { AuthGuard, type AuthenticatedRequest } from './auth.guard.js';
 import { AuthService } from './auth.service.js';
 
 describe('AuthController', () => {
   let controller: AuthController;
   // Fake AuthService: the controller only passes the body on and returns the result
-  const authService = { register: vi.fn(), login: vi.fn() };
+  const authService = { register: vi.fn(), login: vi.fn(), logout: vi.fn() };
   const user = { id: 1, email: 'marie@univ-pau.fr', firstName: 'Marie', lastName: 'Dupont', role: Role.MEMBER };
 
   beforeEach(async () => {
@@ -14,7 +15,11 @@ describe('AuthController', () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [AuthController],
       providers: [{ provide: AuthService, useValue: authService }],
-    }).compile();
+    })
+      // The guard is tested on its own (auth.guard.spec.ts): here we let everything through
+      .overrideGuard(AuthGuard)
+      .useValue({ canActivate: () => true })
+      .compile();
 
     controller = module.get<AuthController>(AuthController);
   });
@@ -33,5 +38,11 @@ describe('AuthController', () => {
 
     expect(await controller.login(dto)).toEqual({ accessToken: 'jwt', user });
     expect(authService.login).toHaveBeenCalledWith(dto);
+  });
+
+  it('logout revokes the tokens of the user found in the token', async () => {
+    const request = { user: { sub: 1, role: Role.MEMBER, ver: 0 } } as AuthenticatedRequest;
+    await controller.logout(request);
+    expect(authService.logout).toHaveBeenCalledWith(1);
   });
 });

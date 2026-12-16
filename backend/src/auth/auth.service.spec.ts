@@ -12,6 +12,7 @@ describe('AuthService', () => {
   const usersService = {
     findByEmail: vi.fn(),
     create: vi.fn((data) => Promise.resolve({ id: 1, role: Role.MEMBER, createdAt: new Date(), ...data })),
+    incrementTokenVersion: vi.fn(),
   };
   const jwtService = { signAsync: vi.fn().mockResolvedValue('signed.jwt.token') };
 
@@ -66,6 +67,7 @@ describe('AuthService', () => {
       firstName: 'Marie',
       lastName: 'Dupont',
       role: Role.MEMBER,
+      tokenVersion: 2,
       passwordHash: await bcrypt.hash('motdepasse', 4),
     });
 
@@ -74,7 +76,7 @@ describe('AuthService', () => {
       const result = await service.login({ email: 'Marie@Univ-Pau.fr', password: 'motdepasse' });
 
       expect(usersService.findByEmail).toHaveBeenCalledWith('marie@univ-pau.fr');
-      expect(jwtService.signAsync).toHaveBeenCalledWith({ sub: 3, role: Role.MEMBER });
+      expect(jwtService.signAsync).toHaveBeenCalledWith({ sub: 3, role: Role.MEMBER, ver: 2 });
       expect(result.accessToken).toBe('signed.jwt.token');
       expect(result.user).not.toHaveProperty('passwordHash');
     });
@@ -92,6 +94,13 @@ describe('AuthService', () => {
       await expect(service.login({ email: 'inconnu@univ-pau.fr', password: 'motdepasse' })).rejects.toThrow(
         'Invalid credentials',
       );
+    });
+  });
+
+  describe('logout', () => {
+    it('increments the token version of the user, revoking their tokens', async () => {
+      await service.logout(3);
+      expect(usersService.incrementTokenVersion).toHaveBeenCalledWith(3);
     });
   });
 });

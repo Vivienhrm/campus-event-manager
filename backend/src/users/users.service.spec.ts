@@ -10,6 +10,7 @@ describe('UsersService', () => {
     findOneBy: vi.fn(),
     create: vi.fn((data: Partial<User>) => data),
     save: vi.fn((user: Partial<User>) => Promise.resolve({ id: 1, role: Role.MEMBER, ...user })),
+    increment: vi.fn(),
   };
 
   beforeEach(async () => {
@@ -48,5 +49,10 @@ describe('UsersService', () => {
     });
     expect(repo.save).toHaveBeenCalled();
     expect(user.role).toBe(Role.MEMBER);
+  });
+
+  it('increments the token version of a user', async () => {
+    await service.incrementTokenVersion(7);
+    expect(repo.increment).toHaveBeenCalledWith({ id: 7 }, 'tokenVersion', 1);
   });
 });

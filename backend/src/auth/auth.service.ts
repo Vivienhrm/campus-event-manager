@@ -8,10 +8,12 @@ import { RegisterDto } from './dto/register.dto.js';
 
 const BCRYPT_ROUNDS = 10;
 
-// What the token carries: the user id (standard "sub" claim) and the role
+// What the token carries: the user id (standard "sub" claim), the role
+// and the user's tokenVersion at login time (see logout)
 export interface JwtPayload {
   sub: number;
   role: PublicUser['role'];
+  ver: number;
 }
 
 @Injectable()
@@ -51,9 +53,14 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    const payload: JwtPayload = { sub: user.id, role: user.role };
+    const payload: JwtPayload = { sub: user.id, role: user.role, ver: user.tokenVersion };
     const accessToken = await this.jwtService.signAsync(payload);
 
     return { accessToken, user: toPublicUser(user) };
+  }
+
+  // Logout: incrementing tokenVersion revokes every token of this user (AuthGuard checks it)
+  async logout(userId: number): Promise<void> {
+    await this.usersService.incrementTokenVersion(userId);
   }
 }

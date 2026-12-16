@@ -24,4 +24,9 @@ export class UsersService {
   create(data: CreateUserData): Promise<User> {
     return this.users.save(this.users.create(data));
   }
+
+  // Logout: every token signed with the previous version becomes invalid
+  async incrementTokenVersion(id: number): Promise<void> {
+    await this.users.increment({ id }, 'tokenVersion', 1);
+  }
 }
