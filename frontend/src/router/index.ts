@@ -1,12 +1,14 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import AuthView from '../auth/AuthView.vue'
+import HomeView from '../views/HomeView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
       path: '/',
-      redirect: '/auth',
+      name: 'home',
+      component: HomeView,
     },
     {
       path: '/auth',
