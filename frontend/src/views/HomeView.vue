@@ -1,42 +1,79 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { ref, watch } from 'vue'
 import NavBar from '../components/NavBar.vue'
-import { events } from './demoEvents'
+import { getEvents, getEventById } from '../services/events'
+import type { EventDetail, EventSummary } from '../types/event'
 
-type CampusEvent = typeof events[number]
 const search = ref('')
 const past = ref(false)
-const selected = ref<CampusEvent | null>(null)
+const results = ref<EventSummary[]>([])
+const loading = ref(true)
+const listError = ref('')
+const retry = ref(0)
+const selected = ref<EventDetail | null>(null)
 const details = ref<HTMLDialogElement | null>(null)
+const detailError = ref('')
 
-function normalize(value: string) {
-  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-}
+// Une réponse ancienne ne doit pas remplacer les résultats d'une recherche plus récente.
+watch([search, past, retry], ([text, isPast], previous, onCleanup) => {
+  let active = true
+  loading.value = true
+  listError.value = ''
+  results.value = []
+  const timer = window.setTimeout(async () => {
+    try {
+      const events = await getEvents({
+        when: isPast ? 'past' : 'upcoming',
+        q: text.trim(),
+      })
+      if (active) results.value = events
+    } catch {
+      if (active) listError.value = 'Impossible de charger les événements.'
+    } finally {
+      if (active) loading.value = false
+    }
+  }, text && text !== previous?.[0] ? 300 : 0)
 
-const results = computed(() => {
-  const query = normalize(search.value.trim())
-  const now = Date.now()
-  return events.filter(event => {
-    const ended = event.date.getTime() < now
-    const text = [event.title, event.place, event.category].join(' ')
-    return ended === past.value && normalize(text).includes(query)
-  }).sort((a, b) => {
-    const difference = a.date.getTime() - b.date.getTime()
-    return past.value ? -difference : difference
+  onCleanup(() => {
+    active = false
+    window.clearTimeout(timer)
   })
-})
+}, { immediate: true })
 
-function availability(event: CampusEvent) {
-  if (past.value) return 'Terminé'
-  if (!event.seats) return 'Complet'
-  return event.seats === 1 ? '1 place restante' : event.seats + ' places restantes'
+let requestId = 0
+async function showDetails(event: EventSummary) {
+  const id = ++requestId
+  selected.value = null
+  detailError.value = ''
+  details.value?.showModal()
+  try {
+    const data = await getEventById(event.id)
+    if (id === requestId) selected.value = data
+  } catch (error) {
+    if (id !== requestId) return
+    detailError.value = (error as { status?: number } | null)?.status === 404
+      ? 'Cet événement est introuvable ou n’est plus disponible.'
+      : 'Impossible de charger le détail de cet événement.'
+  }
 }
 
-function showDetails(event: CampusEvent) {
-  selected.value = event
-  details.value?.showModal()
+function paris(date: string, options: Intl.DateTimeFormatOptions) {
+  return new Date(date).toLocaleString('fr-FR', { ...options, timeZone: 'Europe/Paris' })
+}
+
+function price(value: number | null) {
+  return value === null || value === 0 ? 'Gratuit'
+    : value.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })
+}
+
+function availability(event: EventSummary) {
+  if (Date.parse(event.endAt) <= Date.now()) return 'Terminé'
+  if (Date.parse(event.startAt) <= Date.now()) return 'En cours'
+  if (!event.remainingPlaces) return 'Complet'
+  return event.remainingPlaces === 1 ? '1 place restante' : event.remainingPlaces + ' places restantes'
 }
 </script>
+
 
 <template>
   <div class="home">
@@ -44,28 +81,32 @@ function showDetails(event: CampusEvent) {
     <main>
       <div class="row intro">
         <h1>Agenda du campus</h1>
-        <input v-model="search" type="search" aria-label="Rechercher par titre, catégorie ou lieu"
-          placeholder="Rechercher un événement, un lieu…" />
+        <input v-model="search" type="search" aria-label="Rechercher par titre ou description"
+          placeholder="Rechercher par titre ou description…" />
       </div>
       <div class="row tabs">
         <button :aria-pressed="!past" @click="past = false">À venir</button>
         <button :aria-pressed="past" @click="past = true">Passés</button>
-        <span id="count" aria-live="polite">{{ results.length }} événement{{ results.length > 1 ? 's' : '' }}</span>
+        <span v-if="!loading && !listError" id="count" aria-live="polite">{{ results.length }} événement{{ results.length > 1 ? 's' : '' }}</span>
       </div>
       <section id="list" aria-label="Événements">
-        <p v-if="!results.length">Aucun événement trouvé. Essaie un autre titre ou un autre lieu.</p>
+        <p v-if="loading" role="status">Chargement des événements…</p>
+        <p v-else-if="listError" role="alert">
+          {{ listError }} <button @click="retry++">Réessayer</button>
+        </p>
+        <p v-else-if="!results.length" role="status">Aucun événement trouvé.</p>
         <article v-for="event in results" :key="event.id">
           <div class="poster" :class="'p' + (event.id % 3)">
             <span class="date">
-              <b>{{ event.date.getDate() }}</b>
-              {{ event.date.toLocaleDateString('fr-FR', { month: 'short' }) }}
+              <b>{{ paris(event.startAt, { day: 'numeric' }) }}</b>
+              {{ paris(event.startAt, { month: 'short' }) }}
             </span>
           </div>
           <div class="info">
-            <small>{{ event.category }}</small>
+            <small>{{ price(event.price) }}</small>
             <h2>{{ event.title }}</h2>
-            <p>{{ event.date.toLocaleDateString('fr-FR', { weekday: 'long' }) }} · {{ event.time }}</p>
-            <p>{{ event.place }}</p>
+            <p>{{ paris(event.startAt, { weekday: 'long' }) }} · {{ paris(event.startAt, { timeStyle: 'short' }) }}</p>
+            <p>{{ event.location }}</p>
             <div class="bottom">
               <div class="row">
                 <span>{{ availability(event) }}</span>
@@ -75,16 +116,18 @@ function showDetails(event: CampusEvent) {
           </div>
         </article>
       </section>
-      <dialog ref="details" aria-labelledby="event-title">
+      <dialog ref="details" aria-label="Détail de l’événement">
         <form method="dialog"><button class="close">Fermer ×</button></form>
-        <template v-if="selected">
-          <small>{{ selected.category }}</small>
+        <p v-if="detailError" role="alert">{{ detailError }}</p>
+        <p v-else-if="!selected" role="status">Chargement du détail…</p>
+        <template v-else>
+          <small>{{ price(selected.price) }}</small>
           <h2 id="event-title">{{ selected.title }}</h2>
-          <p>{{ selected.date.toLocaleDateString('fr-FR', { dateStyle: 'full' }) }} à {{ selected.time }}</p>
-          <p>{{ selected.place }}</p>
+          <p>{{ paris(selected.startAt, { dateStyle: 'full', timeStyle: 'short' }) }}<br>Fin · {{ paris(selected.endAt, { dateStyle: 'short', timeStyle: 'short' }) }}</p>
+          <p>{{ selected.location }}</p>
           <p>{{ selected.description }}</p>
-          <p>Organisation · {{ selected.host }}</p>
-          <b>{{ availability(selected) }}</b>
+          <p>Organisation · {{ selected.organizer.firstName }} {{ selected.organizer.lastName }}</p>
+          <b>{{ availability(selected) }} · Capacité de {{ selected.capacity }} places</b>
         </template>
       </dialog>
     </main>
