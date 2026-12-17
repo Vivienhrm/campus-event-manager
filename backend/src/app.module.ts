@@ -7,6 +7,7 @@ import { UsersModule } from './users/users.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { EventsModule } from './events/events.module.js';
 import { RegistrationsModule } from './registrations/registrations.module.js';
+import { OrganizerRequestsModule } from './organizer-requests/organizer-requests.module.js';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { RegistrationsModule } from './registrations/registrations.module.js';
     AuthModule,
     EventsModule,
     RegistrationsModule,
+    OrganizerRequestsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
