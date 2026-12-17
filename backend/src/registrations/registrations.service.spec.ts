@@ -18,7 +18,20 @@ describe('RegistrationsService', () => {
     save: vi.fn((data) => Promise.resolve({ id: 10, createdAt: now, ...data })),
   };
   const dataSource = { transaction: vi.fn((work) => work(manager)) };
-  const registrations = { findOne: vi.fn(), remove: vi.fn() };
+  const rawCounts = vi.fn();
+  const queryBuilder = {
+    select: vi.fn().mockReturnThis(),
+    addSelect: vi.fn().mockReturnThis(),
+    where: vi.fn().mockReturnThis(),
+    groupBy: vi.fn().mockReturnThis(),
+    getRawMany: rawCounts,
+  };
+  const registrations = {
+    findOne: vi.fn(),
+    remove: vi.fn(),
+    find: vi.fn(),
+    createQueryBuilder: vi.fn(() => queryBuilder),
+  };
 
   const event = (overrides: Partial<Event> = {}) =>
     ({
@@ -114,6 +127,50 @@ describe('RegistrationsService', () => {
       registrations.findOne.mockResolvedValue(registration('2026-12-01T10:00:00Z'));
       await expect(service.unregister(3, 1, now)).rejects.toThrow('Event has already started');
       expect(registrations.remove).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('findMine', () => {
+    it('only asks for the registrations of the user', async () => {
+      registrations.find.mockResolvedValue([]);
+      await service.findMine(3, {}, now);
+      expect(registrations.find.mock.calls[0][0].where.user).toEqual({ id: 3 });
+    });
+
+    it('sorts upcoming registrations by event date ascending by default', async () => {
+      registrations.find.mockResolvedValue([]);
+      await service.findMine(3, {}, now);
+      expect(registrations.find.mock.calls[0][0].order).toEqual({ event: { startAt: 'ASC' }, id: 'ASC' });
+    });
+
+    it('sorts past registrations by event date descending', async () => {
+      registrations.find.mockResolvedValue([]);
+      await service.findMine(3, { when: 'past' }, now);
+      expect(registrations.find.mock.calls[0][0].order).toEqual({ event: { startAt: 'DESC' }, id: 'ASC' });
+    });
+
+    it('returns each registration with its event and remaining places, cancelled events included', async () => {
+      registrations.find.mockResolvedValue([
+        { id: 10, createdAt: now, event: event({ id: 1, capacity: 2 }) },
+        { id: 11, createdAt: now, event: event({ id: 2, capacity: 5, status: EventStatus.CANCELLED }) },
+      ]);
+      rawCounts.mockResolvedValue([
+        { eventId: 1, count: '2' },
+        { eventId: 2, count: '1' },
+      ]);
+
+      const result = await service.findMine(3, {}, now);
+
+      expect(result.map((r) => [r.id, r.event.id, r.event.remainingPlaces, r.event.status])).toEqual([
+        [10, 1, 0, EventStatus.APPROVED],
+        [11, 2, 4, EventStatus.CANCELLED],
+      ]);
+    });
+
+    it('does not count anything when the user has no registration', async () => {
+      registrations.find.mockResolvedValue([]);
+      expect(await service.findMine(3, {}, now)).toEqual([]);
+      expect(registrations.createQueryBuilder).not.toHaveBeenCalled();
     });
   });
 });

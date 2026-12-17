@@ -1,7 +1,8 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, LessThan, MoreThanOrEqual, Repository } from 'typeorm';
 import { Event, EventStatus } from '../events/event.entity.js';
+import { ListMyRegistrationsQuery } from './dto/list-my-registrations.query.js';
 import { Registration } from './registration.entity.js';
 import { RegistrationView, toRegistrationView } from './registration-view.js';
 
@@ -60,5 +61,37 @@ export class RegistrationsService {
     }
 
     await this.registrations.remove(registration);
+  }
+
+  async findMine(userId: number, query: ListMyRegistrationsQuery, now = new Date()): Promise<RegistrationView[]> {
+    const upcoming = (query.when ?? 'upcoming') === 'upcoming';
+
+    const registrations = await this.registrations.find({
+      where: {
+        user: { id: userId },
+        event: { startAt: upcoming ? MoreThanOrEqual(now) : LessThan(now) },
+      },
+      relations: { event: true },
+      order: { event: { startAt: upcoming ? 'ASC' : 'DESC' }, id: 'ASC' },
+    });
+
+    const counts = await this.countRegistrations(registrations.map((registration) => registration.event.id));
+    return registrations.map((registration) =>
+      toRegistrationView(registration, registration.event, counts.get(registration.event.id) ?? 0),
+    );
+  }
+
+  private async countRegistrations(eventIds: number[]): Promise<Map<number, number>> {
+    if (eventIds.length === 0) return new Map();
+
+    const rows: { eventId: number; count: string }[] = await this.registrations
+      .createQueryBuilder('registration')
+      .select('registration.eventId', 'eventId')
+      .addSelect('COUNT(*)', 'count')
+      .where('registration.eventId IN (:...eventIds)', { eventIds })
+      .groupBy('registration.eventId')
+      .getRawMany();
+
+    return new Map(rows.map((row) => [Number(row.eventId), Number(row.count)]));
   }
 }
