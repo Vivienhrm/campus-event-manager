@@ -51,6 +51,7 @@ Si vous souhaitez en savoir plus ou que vous voulez manipuler l'api nous vous in
 | `GET /api/events/:id` | US02 | public | ✅ |
 | `POST /api/events/:id/registrations` | US06 | connecté (JWT) | ✅ |
 | `DELETE /api/events/:id/registrations/me` | US07 | connecté (JWT) | ✅ |
+| `GET /api/users/me/registrations` | US08 | connecté (JWT) | ✅ |
 
 ### `POST /api/auth/register` — créer un compte (US03)
 

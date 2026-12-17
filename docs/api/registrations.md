@@ -126,3 +126,15 @@ La liste contient aussi les événements **annulés** après l'inscription, avec
 | Liste (éventuellement vide) | **200** | `Registration[]` |
 | `when` inconnu | **400** | `message` : liste des erreurs |
 | Pas de jeton, ou jeton invalide | **401** | `"Missing token"` / `"Invalid or expired token"` |
+
+\
+**Exemples de réponses :**
+
+`Cas : Inscriptions à venir`\
+![alt text](registrations/mine/registrations_mine_upcoming.png)
+
+`Cas : when inconnu`\
+![alt text](registrations/mine/registrations_mine_bad_when.png)
+
+`Cas : Sans jeton`\
+![alt text](registrations/mine/registrations_mine_missing_token.png)
