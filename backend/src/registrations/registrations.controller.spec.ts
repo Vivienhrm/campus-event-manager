@@ -6,7 +6,7 @@ import { RegistrationsService } from './registrations.service.js';
 
 describe('RegistrationsController', () => {
   let controller: RegistrationsController;
-  const registrationsService = { register: vi.fn() };
+  const registrationsService = { register: vi.fn(), unregister: vi.fn() };
 
   beforeEach(async () => {
     vi.clearAllMocks();
@@ -28,5 +28,13 @@ describe('RegistrationsController', () => {
 
     expect(await controller.register(1, request)).toBe(view);
     expect(registrationsService.register).toHaveBeenCalledWith(3, 1);
+  });
+
+  it('unregister uses the user of the token and the event of the URL', async () => {
+    const request = { user: { sub: 3, role: Role.MEMBER, ver: 0 } } as AuthenticatedRequest;
+
+    await controller.unregister(1, request);
+
+    expect(registrationsService.unregister).toHaveBeenCalledWith(3, 1);
   });
 });

@@ -1,7 +1,9 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import { getRepositoryToken } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { Event, EventStatus } from '../events/event.entity.js';
+import { Registration } from './registration.entity.js';
 import { RegistrationsService } from './registrations.service.js';
 
 describe('RegistrationsService', () => {
@@ -16,6 +18,7 @@ describe('RegistrationsService', () => {
     save: vi.fn((data) => Promise.resolve({ id: 10, createdAt: now, ...data })),
   };
   const dataSource = { transaction: vi.fn((work) => work(manager)) };
+  const registrations = { findOne: vi.fn(), remove: vi.fn() };
 
   const event = (overrides: Partial<Event> = {}) =>
     ({
@@ -36,7 +39,11 @@ describe('RegistrationsService', () => {
     manager.existsBy.mockResolvedValue(false);
     manager.countBy.mockResolvedValue(0);
     const module: TestingModule = await Test.createTestingModule({
-      providers: [RegistrationsService, { provide: DataSource, useValue: dataSource }],
+      providers: [
+        RegistrationsService,
+        { provide: DataSource, useValue: dataSource },
+        { provide: getRepositoryToken(Registration), useValue: registrations },
+      ],
     }).compile();
 
     service = module.get<RegistrationsService>(RegistrationsService);
@@ -80,5 +87,33 @@ describe('RegistrationsService', () => {
     manager.countBy.mockResolvedValue(2);
     await expect(service.register(3, 1, now)).rejects.toBeInstanceOf(ConflictException);
     expect(manager.save).not.toHaveBeenCalled();
+  });
+
+  describe('unregister', () => {
+    const registration = (startAt: string) => ({ id: 10, event: event({ startAt: new Date(startAt) }) });
+
+    it('removes the registration of the user for this event', async () => {
+      const found = registration('2027-04-08T12:00:00Z');
+      registrations.findOne.mockResolvedValue(found);
+
+      await service.unregister(3, 1, now);
+
+      expect(registrations.findOne).toHaveBeenCalledWith({
+        where: { user: { id: 3 }, event: { id: 1 } },
+        relations: { event: true },
+      });
+      expect(registrations.remove).toHaveBeenCalledWith(found);
+    });
+
+    it('answers 404 when the user is not registered', async () => {
+      registrations.findOne.mockResolvedValue(null);
+      await expect(service.unregister(3, 1, now)).rejects.toThrow('Registration not found');
+    });
+
+    it('refuses once the event has started (409)', async () => {
+      registrations.findOne.mockResolvedValue(registration('2026-12-01T10:00:00Z'));
+      await expect(service.unregister(3, 1, now)).rejects.toThrow('Event has already started');
+      expect(registrations.remove).not.toHaveBeenCalled();
+    });
   });
 });

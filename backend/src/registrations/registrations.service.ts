@@ -1,12 +1,17 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { DataSource } from 'typeorm';
+import { InjectRepository } from '@nestjs/typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { Event, EventStatus } from '../events/event.entity.js';
 import { Registration } from './registration.entity.js';
 import { RegistrationView, toRegistrationView } from './registration-view.js';
 
 @Injectable()
 export class RegistrationsService {
-  constructor(private readonly dataSource: DataSource) {}
+  constructor(
+    private readonly dataSource: DataSource,
+    @InjectRepository(Registration)
+    private readonly registrations: Repository<Registration>,
+  ) {}
 
   register(userId: number, eventId: number, now = new Date()): Promise<RegistrationView> {
     return this.dataSource.transaction(async (manager) => {
@@ -38,5 +43,22 @@ export class RegistrationsService {
 
       return toRegistrationView(registration, event, taken + 1);
     });
+  }
+
+  async unregister(userId: number, eventId: number, now = new Date()): Promise<void> {
+    const registration = await this.registrations.findOne({
+      where: { user: { id: userId }, event: { id: eventId } },
+      relations: { event: true },
+    });
+
+    if (!registration) {
+      throw new NotFoundException('Registration not found');
+    }
+
+    if (registration.event.startAt <= now) {
+      throw new ConflictException('Event has already started');
+    }
+
+    await this.registrations.remove(registration);
   }
 }
