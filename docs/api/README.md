@@ -85,8 +85,8 @@ Format Nest : `{ "statusCode", "message", "error" }` — `message` est une **lis
 | POST | `/api/events/:id/registrations` | connecté | US06 | ✅ |
 | DELETE | `/api/events/:id/registrations/me` | connecté | US07 | ✅ |
 | GET | `/api/users/me/registrations` | connecté | US08 | ✅ |
-| POST | `/api/organizer-requests` | connecté | US09 | à faire |
-| GET | `/api/organizer-requests/me` | connecté | US09 | à faire |
+| POST | `/api/organizer-requests` | connecté | US09 | ✅ |
+| GET | `/api/organizer-requests/me` | connecté | US09 | ✅ |
 | POST | `/api/events` | ORGANIZER+ | US10 | à faire |
 | GET | `/api/users/me/events` | ORGANIZER+ | US12 | à faire |
 | GET | `/api/users/me/events/:id` | ORGANIZER+ | US13 | à faire |
@@ -95,8 +95,8 @@ Format Nest : `{ "statusCode", "message", "error" }` — `message` est une **lis
 | DELETE | `/api/events/:id` | propriétaire ou ADMIN+ | US11, US17 | à faire |
 | GET | `/api/admin/events` | ADMIN+ | US14, US17 | à faire |
 | PATCH | `/api/admin/events/:id/status` | ADMIN+ | US15, US16 | à faire |
-| GET | `/api/admin/organizer-requests` | ADMIN+ | US18 | à faire |
-| PATCH | `/api/admin/organizer-requests/:id` | ADMIN+ | US19 | à faire |
+| GET | `/api/admin/organizer-requests` | ADMIN+ | US18 | ✅ |
+| PATCH | `/api/admin/organizer-requests/:id` | ADMIN+ | US19 | ✅ |
 | GET | `/api/superadmin/users` | SUPERADMIN | US20 (bonus) | à faire |
 | PATCH | `/api/superadmin/users/:id/role` | SUPERADMIN | US21 (bonus) | à faire |
 

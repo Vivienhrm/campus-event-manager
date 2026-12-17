@@ -49,6 +49,22 @@ Réponses :
 | Déjà `ORGANIZER` ou plus | **403** | `"Already an organizer"` |
 | Une demande est déjà en attente | **409** | `"A request is already pending"` |
 
+
+\
+**Exemples de réponses :**
+
+`Cas : Demande envoyée`\
+![alt text](organizer-requests/create/organizer_requests_create_201.png)
+
+`Cas : Une demande est déjà en attente`\
+![alt text](organizer-requests/create/organizer_requests_create_already_pending.png)
+
+`Cas : Motivation trop courte`\
+![alt text](organizer-requests/create/organizer_requests_create_bad_motivation.png)
+
+`Cas : Déjà organisateur`\
+![alt text](organizer-requests/create/organizer_requests_create_already_organizer.png)
+
 ## `GET /api/organizer-requests/me` — mes demandes (US09)
 
 Accès : *connecté*
@@ -63,6 +79,16 @@ Permet au frontend d'afficher « demande en attente » ou « refusée », et de 
 |---|---|---|
 | Liste (éventuellement vide) | **200** | `OrganizerRequest[]` |
 | Pas de jeton, ou jeton invalide | **401** | `"Missing token"` / `"Invalid or expired token"` |
+
+
+\
+**Exemples de réponses :**
+
+`Cas : Liste de mes demandes`\
+![alt text](organizer-requests/mine/organizer_requests_mine_200.png)
+
+`Cas : Sans jeton`\
+![alt text](organizer-requests/mine/organizer_requests_mine_missing_token.png)
 
 ## `GET /api/admin/organizer-requests` — demandes en attente (US18)
 
@@ -84,6 +110,16 @@ Tri par `createdAt` croissant : les plus anciennes d'abord.
 | `status` inconnu | **400** | `message` : liste des erreurs |
 | Pas de jeton, ou jeton invalide | **401** | `"Missing token"` / `"Invalid or expired token"` |
 | Rôle insuffisant | **403** | `"Insufficient role"` |
+
+
+\
+**Exemples de réponses :**
+
+`Cas : Demandes en attente`\
+![alt text](organizer-requests/list/organizer_requests_list_200.png)
+
+`Cas : Rôle insuffisant`\
+![alt text](organizer-requests/list/organizer_requests_list_insufficient_role.png)
 
 ## `PATCH /api/admin/organizer-requests/:id` — accepter ou refuser une demande (US19)
 
@@ -108,3 +144,18 @@ Réponses :
 | Demande inexistante | **404** | `"Request not found"` |
 | Demande déjà traitée | **409** | `"Request already reviewed"` |
 | Le demandeur est déjà `ORGANIZER` ou plus | **409** | `"User is already an organizer"` |
+
+\
+**Exemples de réponses :**
+
+`Cas : Demande acceptée`\
+![alt text](organizer-requests/review/organizer_requests_review_accepted.png)
+
+`Cas : Demande refusée`\
+![alt text](organizer-requests/review/organizer_requests_review_rejected.png)
+
+`Cas : Demande déjà traitée`\
+![alt text](organizer-requests/review/organizer_requests_review_already_reviewed.png)
+
+`Cas : Demande inexistante`\
+![alt text](organizer-requests/review/organizer_requests_review_not_found.png)

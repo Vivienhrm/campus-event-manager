@@ -52,6 +52,10 @@ Si vous souhaitez en savoir plus ou que vous voulez manipuler l'api nous vous in
 | `POST /api/events/:id/registrations` | US06 | connecté (JWT) | ✅ |
 | `DELETE /api/events/:id/registrations/me` | US07 | connecté (JWT) | ✅ |
 | `GET /api/users/me/registrations` | US08 | connecté (JWT) | ✅ |
+| `POST /api/organizer-requests` | US09 | connecté (JWT) | ✅ |
+| `GET /api/organizer-requests/me` | US09 | connecté (JWT) | ✅ |
+| `GET /api/admin/organizer-requests` | US18 | ADMIN+ | ✅ |
+| `PATCH /api/admin/organizer-requests/:id` | US19 | ADMIN+ | ✅ |
 
 ### `POST /api/auth/register` — créer un compte (US03)
 
