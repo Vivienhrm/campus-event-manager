@@ -4,7 +4,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-RUN npm run build
+RUN npm run build-only
 
 # Stage 2: runtime, deliver built assets via nginx
 FROM nginx:stable-alpine
