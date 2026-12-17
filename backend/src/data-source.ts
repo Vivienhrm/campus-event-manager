@@ -17,6 +17,7 @@ export default new DataSource({
   username: process.env.MYSQL_USER,
   password: process.env.MYSQL_PASSWORD,
   database: process.env.MYSQL_DATABASE,
+  timezone: 'Z',
   entities: [User, Event, Registration, OrganizerRequest],
   migrations: [join(import.meta.dirname, 'migrations', '*.js')],
 });
