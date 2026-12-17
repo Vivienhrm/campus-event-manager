@@ -33,6 +33,13 @@ const DEMO_EVENTS = [
     status: EventStatus.APPROVED,
   },
   {
+    title: "Journée portes ouvertes du Master informatique",
+    description: "Présentation des parcours, rencontre avec les enseignants et les étudiants.",
+    location: "Campus UPPA de Anglet, bâtiment de la Technopole",
+    startAt: new Date('2026-11-21T10:00:00+01:00'), endAt: new Date('2026-11-21T16:00:00+01:00'), capacity: 100, price: null,
+    status: EventStatus.APPROVED,
+  },
+  {
     title: "Atelier CV et LinkedIn",
     description: "Atelier animé par le service d'insertion professionnelle.",
     location: "Campus UPPA de Anglet, hall",

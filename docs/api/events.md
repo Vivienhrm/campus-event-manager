@@ -80,6 +80,21 @@ Seuls les événements `APPROVED` sont renvoyés. Exemple : `GET /api/events?whe
 | `when` inconnu ou date mal formée | **400** | `message` : liste des erreurs |
 | Paramètre inconnu | **400** | `"property <paramètre> should not exist"` |
 
+\
+**Exemples de réponses :**
+
+`Cas : Événements à venir`\
+![alt text](events/list/events_list_upcoming_200.png)
+
+`Cas : Événements passés`\
+![alt text](events/list/events_list_past_200.png)
+
+`Cas : Recherche par mot-clé (exemple : devops)`\
+![alt text](events/list/events_list_search_200.png)
+
+`Cas : Paramètre invalide`\
+![alt text](events/list/events_list_invalid_param.png)
+
 ## `GET /api/events/:id` — détail d'un événement (US02)
 
 Accès : *public*
@@ -93,6 +108,18 @@ Réponses :
 | Événement `APPROVED` | **200** | `Event` |
 | `id` non numérique | **400** | `"Validation failed (numeric string is expected)"` |
 | Événement inexistant, ou pas `APPROVED` | **404** | `"Event not found"` |
+
+\
+**Exemples de réponses :**
+
+`Cas : Événement validé`\
+![alt text](events/detail/events_detail_200.png)
+
+`Cas : Événement non validé ou inexistant`\
+![alt text](events/detail/events_detail_not_found.png)
+
+`Cas : Identifiant non numérique`\
+![alt text](events/detail/events_detail_invalid_id.png)
 
 ## `POST /api/events` — créer un événement (US10)
 

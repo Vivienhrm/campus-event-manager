@@ -80,8 +80,8 @@ Format Nest : `{ "statusCode", "message", "error" }` — `message` est une **lis
 | POST | `/api/auth/login` | public | US04 | ✅ |
 | POST | `/api/auth/logout` | connecté | US04 | ✅ |
 | GET | `/api/users/me` | connecté | US04 | ✅ |
-| GET | `/api/events` | public | US01, US05 | à faire |
-| GET | `/api/events/:id` | public | US02 | à faire |
+| GET | `/api/events` | public | US01, US05 | ✅ |
+| GET | `/api/events/:id` | public | US02 | ✅ |
 | POST | `/api/events/:id/registrations` | connecté | US06 | à faire |
 | DELETE | `/api/events/:id/registrations/me` | connecté | US07 | à faire |
 | GET | `/api/users/me/registrations` | connecté | US08 | à faire |
