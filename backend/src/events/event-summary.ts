@@ -25,3 +25,24 @@ export function toEventSummary(event: Event, registrationsCount: number): EventS
     status: event.status,
   };
 }
+
+export interface EventDetail extends EventSummary {
+  description: string;
+  organizer: { id: number; firstName: string; lastName: string };
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export function toEventDetail(event: Event, registrationsCount: number): EventDetail {
+  return {
+    ...toEventSummary(event, registrationsCount),
+    description: event.description,
+    organizer: {
+      id: event.organizer.id,
+      firstName: event.organizer.firstName,
+      lastName: event.organizer.lastName,
+    },
+    createdAt: event.createdAt,
+    updatedAt: event.updatedAt,
+  };
+}

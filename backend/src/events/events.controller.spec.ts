@@ -4,7 +4,7 @@ import { EventsService } from './events.service.js';
 
 describe('EventsController', () => {
   let controller: EventsController;
-  const eventsService = { findPublic: vi.fn() };
+  const eventsService = { findPublic: vi.fn(), findPublicById: vi.fn() };
 
   beforeEach(async () => {
     vi.clearAllMocks();
@@ -22,5 +22,13 @@ describe('EventsController', () => {
 
     expect(await controller.findAll({ when: 'past', q: 'bde' })).toBe(list);
     expect(eventsService.findPublic).toHaveBeenCalledWith({ when: 'past', q: 'bde' });
+  });
+
+  it('findOne passes the id to EventsService and returns the detail', async () => {
+    const detail = { id: 1, title: 'Afterwork' };
+    eventsService.findPublicById.mockResolvedValue(detail);
+
+    expect(await controller.findOne(1)).toBe(detail);
+    expect(eventsService.findPublicById).toHaveBeenCalledWith(1);
   });
 });

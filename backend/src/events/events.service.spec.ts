@@ -1,3 +1,4 @@
+import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Registration } from '../registrations/registration.entity.js';
@@ -8,7 +9,7 @@ describe('EventsService', () => {
   let service: EventsService;
   const now = new Date('2026-12-17T12:00:00Z');
 
-  const events = { find: vi.fn() };
+  const events = { find: vi.fn(), findOne: vi.fn() };
   const rawCounts = vi.fn();
   const queryBuilder = {
     select: vi.fn().mockReturnThis(),
@@ -93,5 +94,34 @@ describe('EventsService', () => {
   it('does not query the registrations when no event matches', async () => {
     await service.findPublic({}, now);
     expect(registrations.createQueryBuilder).not.toHaveBeenCalled();
+  });
+
+  describe('findPublicById', () => {
+    const organizer = { id: 2, firstName: 'Olivier', lastName: 'Organisateur', email: 'o@univ-pau.fr', passwordHash: 'hash' };
+
+    it('only looks for an approved event, with its organizer', async () => {
+      events.findOne.mockResolvedValue(event(1, { organizer } as Partial<Event>));
+      await service.findPublicById(1);
+      expect(events.findOne).toHaveBeenCalledWith({
+        where: { id: 1, status: EventStatus.APPROVED },
+        relations: { organizer: true },
+      });
+    });
+
+    it('returns the detail with the description, the organizer and the remaining places', async () => {
+      events.findOne.mockResolvedValue(event(1, { capacity: 2, organizer } as Partial<Event>));
+      rawCounts.mockResolvedValue([{ eventId: 1, count: '1' }]);
+
+      const detail = await service.findPublicById(1);
+
+      expect(detail.description).toBe('desc');
+      expect(detail.remainingPlaces).toBe(1);
+      expect(detail.organizer).toEqual({ id: 2, firstName: 'Olivier', lastName: 'Organisateur' });
+    });
+
+    it('answers 404 when the event does not exist or is not approved', async () => {
+      events.findOne.mockResolvedValue(null);
+      await expect(service.findPublicById(99)).rejects.toBeInstanceOf(NotFoundException);
+    });
   });
 });

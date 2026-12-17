@@ -1,10 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { And, FindOperator, FindOptionsWhere, LessThan, Like, MoreThanOrEqual, Repository } from 'typeorm';
 import { Registration } from '../registrations/registration.entity.js';
 import { ListEventsQuery } from './dto/list-events.query.js';
 import { Event, EventStatus } from './event.entity.js';
-import { EventSummary, toEventSummary } from './event-summary.js';
+import { EventDetail, EventSummary, toEventDetail, toEventSummary } from './event-summary.js';
 
 @Injectable()
 export class EventsService {
@@ -39,6 +39,20 @@ export class EventsService {
 
     const counts = await this.countRegistrations(events.map((event) => event.id));
     return events.map((event) => toEventSummary(event, counts.get(event.id) ?? 0));
+  }
+
+  async findPublicById(id: number): Promise<EventDetail> {
+    const event = await this.events.findOne({
+      where: { id, status: EventStatus.APPROVED },
+      relations: { organizer: true },
+    });
+
+    if (!event) {
+      throw new NotFoundException('Event not found');
+    }
+
+    const counts = await this.countRegistrations([event.id]);
+    return toEventDetail(event, counts.get(event.id) ?? 0);
   }
 
   private async countRegistrations(eventIds: number[]): Promise<Map<number, number>> {
