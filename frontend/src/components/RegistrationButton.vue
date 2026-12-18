@@ -2,6 +2,8 @@
 import { ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
+import { getEventById } from '../services/events'
+import { withdrawFromEvent } from '../services/withdraw'
 import { ApiError } from '../api'
 import { getMyRegistrations, registerToEvent } from '../services/registrations'
 import type { EventSummary } from '../types/event'
@@ -10,7 +12,7 @@ const props = defineProps<{ event: EventSummary }>()
 const emit = defineEmits<{ places: [id: number, count: number] }>()
 const auth = useAuthStore()
 const router = useRouter()
-const state = ref<'checking' | 'ready' | 'sending' | 'registered' | 'closed' | 'retry'>('checking')
+const state = ref<'confirm' | 'leaving' | 'checking' | 'ready' | 'sending' | 'registered' | 'closed' | 'retry'>('checking')
 const message = ref('')
 
 function started() {
@@ -89,12 +91,61 @@ async function register() {
     message.value = 'Inscription non confirmée. Vérifie ton inscription avant de réessayer.'
   }
 }
+async function withdraw() {
+  const token = auth.token
+  if (!token || state.value !== 'confirm') return
+  message.value = ''
+  if (started()) {
+    state.value = 'closed'
+    return
+  }
+  state.value = 'leaving'
+  const id = props.event.id
+  try {
+    await withdrawFromEvent(id, token)
+    message.value = 'Ton désistement est confirmé.'
+  } catch (error) {
+    if (token !== auth.token || await expired(error)) return
+    if (error instanceof ApiError && error.status === 409) {
+      state.value = 'closed'
+      message.value = 'L’événement a déjà commencé.'
+      return
+    }
+    if (!(error instanceof ApiError && error.status === 404)) {
+      state.value = 'retry'
+      message.value = 'Désistement non confirmé. Vérifie ton inscription.'
+      return
+    }
+    message.value = 'Tu n’étais plus inscrit à cet événement.'
+  }
+  if (token !== auth.token) return
+
+  // Le DELETE renvoie 204 sans corps. Relire le nombre de places côté API.
+  try {
+    const updated = await getEventById(id)
+    if (token !== auth.token) return
+    emit('places', id, updated.remainingPlaces)
+    state.value = started() ? 'closed' : 'ready'
+  } catch {
+    state.value = 'closed'
+    message.value += ' Actualise la page pour vérifier les places disponibles.'
+  }
+}
 </script>
 
 <template>
   <div class="registration" aria-live="polite">
     <strong v-if="state === 'closed'">Inscriptions fermées</strong>
-    <strong v-else-if="state === 'registered'">Déjà inscrit</strong>
+    <template v-else-if="state === 'registered'">
+      <strong>Déjà inscrit</strong>
+      <button class="leave" @click="state = 'confirm'; message = ''">Se désister</button>
+    </template>
+    <template v-else-if="state === 'confirm'">
+      <p>Veux-tu libérer ta place pour « {{ event.title }} » ?</p>
+      <button @click="state = 'registered'">Garder ma place</button>
+      <button class="leave" @click="withdraw">Confirmer le désistement</button>
+    </template>
+    <button v-else-if="state === 'leaving'" disabled>Désistement en cours…</button>
     <span v-else-if="auth.user && state === 'checking'">Vérification en cours…</span>
     <button v-else-if="state === 'retry'" @click="check">Vérifier à nouveau</button>
     <strong v-else-if="event.remainingPlaces <= 0">Complet</strong>
@@ -116,4 +167,7 @@ button, a, strong {
 button:hover, a:hover { background: #104537; }
 button:disabled, strong { background: #e4f2eb; color: #155d4c; cursor: default; }
 p { margin: .75rem 0 0; }
+button.leave { margin-top: .6rem; color: #943524; border: 1px solid #ba796b; background: white; }
+button.leave:hover { background: #fff1ee; }
+.registration p { margin-bottom: .75rem; }
 </style>
