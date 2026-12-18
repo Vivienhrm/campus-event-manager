@@ -1,3 +1,4 @@
+import { createEventHandler } from './createEventHandler'
 import { organizerHandlers } from './organizerHandlers'
 import { setupWorker } from 'msw/browser'
 import { handlers } from './handlers'
@@ -9,4 +10,5 @@ export const worker = setupWorker(
   ...registrationHandlers,
   withdrawalHandler,
   ...organizerHandlers,
+  createEventHandler,
 )
