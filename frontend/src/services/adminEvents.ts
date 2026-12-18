@@ -9,3 +9,13 @@ export function getAdminEvents(token: string, status: EventStatus, signal: Abort
     signal,
   })
 }
+
+export type Decision = 'APPROVED' | 'REJECTED'
+
+export function reviewEvent(token: string, id: number, status: Decision) {
+  return api<EventDetail>(`/admin/events/${id}/status`, {
+    method: 'PATCH',
+    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status }),
+  })
+}

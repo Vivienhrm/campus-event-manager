@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import NavBar from '../components/NavBar.vue'
 import { useAuthStore } from '../stores/auth'
 import { ApiError } from '../api'
-import { getAdminEvents, type AdminEvent } from '../services/adminEvents'
+import { reviewEvent, type Decision, getAdminEvents, type AdminEvent } from '../services/adminEvents'
 import type { EventStatus } from '../types/event'
 
 const auth = useAuthStore()
@@ -51,6 +51,40 @@ watch([() => auth.token, allowed, status, retry], async ([token, admin, filter],
     if (!controller.signal.aborted) loading.value = false
   }
 }, { immediate: true })
+const busy = ref(false)
+const notice = ref('')
+const decisionLabels: Record<Decision, string> = {
+  APPROVED: 'Valider et publier',
+  REJECTED: 'Refuser',
+}
+watch(status, () => { notice.value = '' })
+
+async function review(event: AdminEvent, decision: Decision) {
+  const token = auth.token
+  if (busy.value || !token || !allowed.value || event.status !== 'PENDING') return
+  if (!window.confirm(decisionLabels[decision] + ' « ' + event.title + ' » ?')) return
+  busy.value = true
+  notice.value = ''
+  try {
+    await reviewEvent(token, event.id, decision)
+    if (token !== auth.token) return
+    notice.value = '« ' + event.title + (decision === 'APPROVED' ? ' » a été validé.' : ' » a été refusé.')
+    retry.value++
+  } catch (e) {
+    if (token !== auth.token) return
+    const code = e instanceof ApiError ? e.status : 0
+    if (code === 401) {
+      await auth.logout()
+      return
+    }
+    if (code === 409 || code === 404) {
+      notice.value = code === 409 ? 'Cet événement a déjà été traité.' : 'Cet événement a été supprimé.'
+      retry.value++
+    } else {
+      notice.value = code === 403 ? 'Action non autorisée.' : 'Décision non confirmée. Actualise la liste avant de réessayer.'
+    }
+  } finally { busy.value = false }
+}
 </script>
 
 <template>
@@ -64,8 +98,9 @@ watch([() => auth.token, allowed, status, retry], async ([token, admin, filter],
       <template v-else>
         <div class="filters" role="group" aria-label="Statut des événements">
           <button v-for="(label, key) in labels" :key="key" :aria-pressed="status === key"
-            @click="status = key">{{ label }}</button>
+            :disabled="busy" @click="status = key">{{ label }}</button>
         </div>
+        <p v-if="notice" role="status">{{ notice }}</p>
         <p v-if="loading" role="status">Chargement des événements…</p>
         <section v-else-if="error" role="alert">
           {{ error }} <button @click="retry++">Réessayer</button>
@@ -76,7 +111,7 @@ watch([() => auth.token, allowed, status, retry], async ([token, admin, filter],
         <template v-else>
           <div class="summary">
             <span role="status">{{ rows.length }} événement{{ rows.length > 1 ? 's' : '' }} · Demandes les plus anciennes en premier</span>
-            <button @click="retry++">Actualiser</button>
+            <button :disabled="busy" @click="retry++">Actualiser</button>
           </div>
           <article v-for="event in rows" :key="event.id">
             <div>
@@ -88,6 +123,10 @@ watch([() => auth.token, allowed, status, retry], async ([token, admin, filter],
             <div class="facts">
               <strong>{{ event.price ? euros.format(event.price) : 'Gratuit' }}</strong>
               <p>{{ event.capacity }} {{ event.capacity === 1 ? 'place' : 'places' }}</p>
+            </div>
+            <div v-if="status === 'PENDING' && event.status === 'PENDING'" class="decisions">
+              <button class="reject" :disabled="busy" @click="review(event, 'REJECTED')">Refuser</button>
+              <button class="approve" :disabled="busy" @click="review(event, 'APPROVED')">Valider</button>
             </div>
           </article>
         </template>
@@ -113,4 +152,9 @@ h2{font-size:1.3rem;line-height:1.25;margin:.6rem 0}
 p{margin:.25rem 0}
 .facts{background:#edf5ee;padding:.8rem 1.2rem;border-radius:12px;min-width:7rem}
 @media(max-width:620px){.facts{display:flex;width:100%;justify-content:space-between;align-items:center}}
+.decisions{display:flex;gap:.7rem;justify-content:flex-end;flex-basis:100%;border-top:1px solid #d5ded6;padding-top:1rem}
+button.reject{color:#902b1a;border-color:#c5877c;background:#fff7f5}
+button.reject:hover{background:#fae3de}
+button.approve{background:#155d4c;color:white}
+button:disabled{cursor:wait;opacity:.6}
 </style>
