@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 
-test('shows the login page at the root url', async ({ page }) => {
+test('shows the campus agenda at the root url', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('h1')).toHaveText('Connexion')
+  await expect(page.locator('h1')).toHaveText('Agenda du campus')
 })

@@ -93,10 +93,15 @@ Format Nest : `{ "statusCode", "message", "error" }` — `message` est une **lis
 | PATCH | `/api/events/:id` | propriétaire ou ADMIN+ | US11, US17 | ✅ |
 | POST | `/api/events/:id/cancel` | propriétaire ou ADMIN+ | US11 | ✅ |
 | DELETE | `/api/events/:id` | propriétaire ou ADMIN+ | US11, US17 | ✅ |
-| GET | `/api/admin/events` | ADMIN+ | US14, US17 | à faire |
+| GET | `/api/admin/events` | ADMIN+ | US14, US17 | ✅ |
 | PATCH | `/api/admin/events/:id/status` | ADMIN+ | US15, US16 | ✅ |
 | GET | `/api/admin/organizer-requests` | ADMIN+ | US18 | ✅ |
 | PATCH | `/api/admin/organizer-requests/:id` | ADMIN+ | US19 | ✅ |
+
+Bonus :
+
+| Méthode | Route | Accès | US | État |
+|---|---|---|---|---|
 | GET | `/api/superadmin/users` | SUPERADMIN | US20 (bonus) | à faire |
 | PATCH | `/api/superadmin/users/:id/role` | SUPERADMIN | US21 (bonus) | à faire |
 
