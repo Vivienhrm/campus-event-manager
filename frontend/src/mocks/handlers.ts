@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw'
-import { mockEvents } from './events'
+import { getUpdatedEvents } from './registrations'
 import type { EventSummary } from '../types/event'
 
 export const handlers = [
@@ -58,7 +58,7 @@ export const handlers = [
 
     const now = Date.now()
 
-    const results = mockEvents
+    const results = getUpdatedEvents()
       .filter(event => {
         const start = Date.parse(event.startAt)
 
@@ -121,7 +121,7 @@ export const handlers = [
       )
     }
 
-    const event = mockEvents.find(
+    const event = getUpdatedEvents().find(
       event => event.id === id && event.status === 'APPROVED',
     )
 

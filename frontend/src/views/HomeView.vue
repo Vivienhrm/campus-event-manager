@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RegistrationButton from "../components/RegistrationButton.vue"
 import { ref, watch } from 'vue'
 import NavBar from '../components/NavBar.vue'
 import { getEvents, getEventById } from '../services/events'
@@ -72,6 +73,11 @@ function availability(event: EventSummary) {
   if (!event.remainingPlaces) return 'Complet'
   return event.remainingPlaces === 1 ? '1 place restante' : event.remainingPlaces + ' places restantes'
 }
+function updatePlaces(id: number, count: number) {
+  const card = results.value.find(event => event.id === id)
+  if (card) card.remainingPlaces = count
+  if (selected.value?.id === id) selected.value.remainingPlaces = count
+}
 </script>
 
 
@@ -128,6 +134,7 @@ function availability(event: EventSummary) {
           <p>{{ selected.description }}</p>
           <p>Organisation · {{ selected.organizer.firstName }} {{ selected.organizer.lastName }}</p>
           <b>{{ availability(selected) }} · Capacité de {{ selected.capacity }} places</b>
+          <RegistrationButton :key="selected.id" :event="selected" @places="updatePlaces" />
         </template>
       </dialog>
     </main>
