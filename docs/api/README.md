@@ -87,12 +87,12 @@ Format Nest : `{ "statusCode", "message", "error" }` — `message` est une **lis
 | GET | `/api/users/me/registrations` | connecté | US08 | ✅ |
 | POST | `/api/organizer-requests` | connecté | US09 | ✅ |
 | GET | `/api/organizer-requests/me` | connecté | US09 | ✅ |
-| POST | `/api/events` | ORGANIZER+ | US10 | à faire |
-| GET | `/api/users/me/events` | ORGANIZER+ | US12 | à faire |
-| GET | `/api/users/me/events/:id` | ORGANIZER+ | US13 | à faire |
-| PATCH | `/api/events/:id` | propriétaire ou ADMIN+ | US11, US17 | à faire |
-| POST | `/api/events/:id/cancel` | propriétaire ou ADMIN+ | US11 | à faire |
-| DELETE | `/api/events/:id` | propriétaire ou ADMIN+ | US11, US17 | à faire |
+| POST | `/api/events` | ORGANIZER+ | US10 | ✅ |
+| GET | `/api/users/me/events` | ORGANIZER+ | US12 | ✅ |
+| GET | `/api/users/me/events/:id` | ORGANIZER+ | US13 | ✅ |
+| PATCH | `/api/events/:id` | propriétaire ou ADMIN+ | US11, US17 | ✅ |
+| POST | `/api/events/:id/cancel` | propriétaire ou ADMIN+ | US11 | ✅ |
+| DELETE | `/api/events/:id` | propriétaire ou ADMIN+ | US11, US17 | ✅ |
 | GET | `/api/admin/events` | ADMIN+ | US14, US17 | à faire |
 | PATCH | `/api/admin/events/:id/status` | ADMIN+ | US15, US16 | à faire |
 | GET | `/api/admin/organizer-requests` | ADMIN+ | US18 | ✅ |
