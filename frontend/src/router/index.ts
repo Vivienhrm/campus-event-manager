@@ -2,26 +2,18 @@ import { createRouter, createWebHistory } from 'vue-router'
 import AuthView from '../auth/AuthView.vue'
 import HomeView from '../views/HomeView.vue'
 import MyRegistrationsView from '../views/MyRegistrationsView.vue'
+import OrganizerRequestView from '../views/OrganizerRequestView.vue'
 
-const router = createRouter({
+export default createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
+    { path: '/', name: 'home', component: HomeView },
+    { path: '/auth', name: 'auth', component: AuthView },
+    { path: '/mes-inscriptions', name: 'my-registrations', component: MyRegistrationsView },
     {
-      path: '/',
-      name: 'home',
-      component: HomeView,
-    },
-    {
-      path: '/auth',
-      name: 'auth',
-      component: AuthView,
-    },
-    {
-      path: '/mes-inscriptions',
-      name: 'my-registrations',
-      component: MyRegistrationsView,
+      path: '/devenir-organisateur',
+      name: 'organizer-request',
+      component: OrganizerRequestView,
     },
   ],
 })
-
-export default router
