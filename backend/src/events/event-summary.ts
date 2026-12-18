@@ -46,3 +46,13 @@ export function toEventDetail(event: Event, registrationsCount: number): EventDe
     updatedAt: event.updatedAt,
   };
 }
+
+export interface MyEventSummary extends EventSummary {
+  registrationsCount: number;
+}
+
+export interface MyEventDetail extends EventDetail {
+  registrationsCount: number;
+  estimatedRevenue: number;
+  registrants: { id: number; firstName: string; lastName: string; registeredAt: Date }[];
+}
