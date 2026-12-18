@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import AuthView from '../auth/AuthView.vue'
 import HomeView from '../views/HomeView.vue'
+import MyRegistrationsView from '../views/MyRegistrationsView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -14,6 +15,11 @@ const router = createRouter({
       path: '/auth',
       name: 'auth',
       component: AuthView,
+    },
+    {
+      path: '/mes-inscriptions',
+      name: 'my-registrations',
+      component: MyRegistrationsView,
     },
   ],
 })

@@ -60,6 +60,7 @@ onUnmounted(() => {
           <p id="identity">
             <span v-if="auth.user">{{ auth.user.firstName }} · </span>{{ role }}
           </p>
+          <RouterLink v-if="auth.user" to="/mes-inscriptions" @click="closeMenu">Mes inscriptions</RouterLink>
           <button v-if="auth.user" @click="logout">Se déconnecter</button>
           <template v-else>
             <RouterLink to="/auth">Se connecter</RouterLink>
