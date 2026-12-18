@@ -234,4 +234,40 @@ describe('EventsService', () => {
       await expect(service.remove(1, owner)).rejects.toBeInstanceOf(NotFoundException);
     });
   });
+
+  describe('admin moderation', () => {
+    const organizer = { id: 2, firstName: 'Olivier', lastName: 'Organisateur', email: 'o@univ-pau.fr', passwordHash: 'hash' };
+    const pending = (overrides: Partial<Event> = {}) =>
+      event(1, { organizer, status: EventStatus.PENDING, createdAt: now, ...overrides } as Partial<Event>);
+
+    it('findForAdmin lists pending events by default, oldest first, with their organizer', async () => {
+      events.find.mockResolvedValue([pending()]);
+
+      const result = await service.findForAdmin();
+
+      expect(events.find.mock.calls[0][0]).toMatchObject({
+        where: { status: EventStatus.PENDING },
+        order: { createdAt: 'ASC', id: 'ASC' },
+      });
+      expect(result[0]).toMatchObject({ id: 1, createdAt: now, organizer: { id: 2, firstName: 'Olivier', lastName: 'Organisateur' } });
+      expect(result[0].organizer).not.toHaveProperty('passwordHash');
+      expect(result[0]).not.toHaveProperty('description');
+    });
+
+    it('review approves or rejects a pending event', async () => {
+      events.findOne.mockResolvedValue(pending());
+      expect((await service.review(1, EventStatus.APPROVED)).status).toBe(EventStatus.APPROVED);
+
+      events.findOne.mockResolvedValue(pending());
+      expect((await service.review(1, EventStatus.REJECTED)).status).toBe(EventStatus.REJECTED);
+    });
+
+    it('review answers 404 for an unknown event and 409 for an event that is not pending', async () => {
+      events.findOne.mockResolvedValue(null);
+      await expect(service.review(1, EventStatus.APPROVED)).rejects.toBeInstanceOf(NotFoundException);
+
+      events.findOne.mockResolvedValue(pending({ status: EventStatus.APPROVED }));
+      await expect(service.review(1, EventStatus.REJECTED)).rejects.toThrow('Event is not pending');
+    });
+  });
 });

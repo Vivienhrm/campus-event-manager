@@ -20,8 +20,9 @@ import { Role } from '../users/user.entity.js';
 import { CreateEventDto } from './dto/create-event.dto.js';
 import { ListEventsQuery } from './dto/list-events.query.js';
 import { ListMyEventsQuery } from './dto/list-my-events.query.js';
+import { ReviewEventDto } from './dto/review-event.dto.js';
 import { UpdateEventDto } from './dto/update-event.dto.js';
-import { EventDetail, EventSummary, MyEventDetail, MyEventSummary } from './event-summary.js';
+import { AdminEventSummary, EventDetail, EventSummary, MyEventDetail, MyEventSummary } from './event-summary.js';
 import { EventsService } from './events.service.js';
 
 @Controller('events')
@@ -84,5 +85,22 @@ export class MyEventsController {
   @Get(':id')
   findMineById(@Param('id', ParseIntPipe) id: number, @Req() request: AuthenticatedRequest): Promise<MyEventDetail> {
     return this.eventsService.findMineById(request.user.sub, id);
+  }
+}
+
+@Controller('admin/events')
+@UseGuards(AuthGuard, RolesGuard)
+@Roles(Role.ADMIN)
+export class AdminEventsController {
+  constructor(private readonly eventsService: EventsService) {}
+
+  @Get()
+  findAll(@Query() query: ListMyEventsQuery): Promise<AdminEventSummary[]> {
+    return this.eventsService.findForAdmin(query.status);
+  }
+
+  @Patch(':id/status')
+  review(@Param('id', ParseIntPipe) id: number, @Body() dto: ReviewEventDto): Promise<EventDetail> {
+    return this.eventsService.review(id, dto.status);
   }
 }

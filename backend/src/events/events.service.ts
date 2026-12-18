@@ -9,7 +9,7 @@ import { CreateEventDto } from './dto/create-event.dto.js';
 import { ListEventsQuery } from './dto/list-events.query.js';
 import { UpdateEventDto } from './dto/update-event.dto.js';
 import { Event, EventStatus } from './event.entity.js';
-import { EventDetail, EventSummary, MyEventDetail, MyEventSummary, toEventDetail, toEventSummary } from './event-summary.js';
+import { AdminEventSummary, EventDetail, EventSummary, MyEventDetail, MyEventSummary, toEventDetail, toEventSummary } from './event-summary.js';
 
 @Injectable()
 export class EventsService {
@@ -147,6 +147,32 @@ export class EventsService {
 
   async remove(id: number, user: JwtPayload): Promise<void> {
     await this.events.remove(await this.findEditable(id, user));
+  }
+
+  async findForAdmin(status = EventStatus.PENDING): Promise<AdminEventSummary[]> {
+    const events = await this.events.find({
+      where: { status },
+      relations: { organizer: true },
+      order: { createdAt: 'ASC', id: 'ASC' },
+    });
+    const counts = await this.countRegistrations(events.map((event) => event.id));
+    return events.map((event) => {
+      const { organizer, createdAt } = toEventDetail(event, 0);
+      return { ...toEventSummary(event, counts.get(event.id) ?? 0), organizer, createdAt };
+    });
+  }
+
+  async review(id: number, status: EventStatus): Promise<EventDetail> {
+    const event = await this.events.findOne({ where: { id }, relations: { organizer: true } });
+    if (!event) {
+      throw new NotFoundException('Event not found');
+    }
+    if (event.status !== EventStatus.PENDING) {
+      throw new ConflictException('Event is not pending');
+    }
+    event.status = status;
+    const count = (await this.countRegistrations([id])).get(id) ?? 0;
+    return toEventDetail(await this.events.save(event), count);
   }
 
   private async findEditable(id: number, user: JwtPayload): Promise<Event> {

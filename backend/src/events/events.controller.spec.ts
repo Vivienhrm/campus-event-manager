@@ -3,12 +3,13 @@ import { AuthGuard, type AuthenticatedRequest } from '../auth/auth.guard.js';
 import { RolesGuard } from '../auth/roles/roles.guard.js';
 import { Role } from '../users/user.entity.js';
 import { EventStatus } from './event.entity.js';
-import { EventsController, MyEventsController } from './events.controller.js';
+import { AdminEventsController, EventsController, MyEventsController } from './events.controller.js';
 import { EventsService } from './events.service.js';
 
 describe('Events controllers', () => {
   let controller: EventsController;
   let myController: MyEventsController;
+  let adminController: AdminEventsController;
   const eventsService = {
     findPublic: vi.fn(),
     findPublicById: vi.fn(),
@@ -18,13 +19,15 @@ describe('Events controllers', () => {
     remove: vi.fn(),
     findMine: vi.fn(),
     findMineById: vi.fn(),
+    findForAdmin: vi.fn(),
+    review: vi.fn(),
   };
   const request = { user: { sub: 2, role: Role.ORGANIZER, ver: 0 } } as AuthenticatedRequest;
 
   beforeEach(async () => {
     vi.clearAllMocks();
     const module: TestingModule = await Test.createTestingModule({
-      controllers: [EventsController, MyEventsController],
+      controllers: [EventsController, MyEventsController, AdminEventsController],
       providers: [{ provide: EventsService, useValue: eventsService }],
     })
       .overrideGuard(AuthGuard)
@@ -35,6 +38,7 @@ describe('Events controllers', () => {
 
     controller = module.get(EventsController);
     myController = module.get(MyEventsController);
+    adminController = module.get(AdminEventsController);
   });
 
   it('findAll passes the query parameters to EventsService and returns the list', async () => {
@@ -75,5 +79,13 @@ describe('Events controllers', () => {
 
     expect(eventsService.findMine).toHaveBeenCalledWith(2, EventStatus.PENDING);
     expect(eventsService.findMineById).toHaveBeenCalledWith(2, 1);
+  });
+
+  it('admin routes pass the status filter and the decision', async () => {
+    await adminController.findAll({ status: EventStatus.REJECTED });
+    await adminController.review(1, { status: EventStatus.APPROVED });
+
+    expect(eventsService.findForAdmin).toHaveBeenCalledWith(EventStatus.REJECTED);
+    expect(eventsService.review).toHaveBeenCalledWith(1, EventStatus.APPROVED);
   });
 });

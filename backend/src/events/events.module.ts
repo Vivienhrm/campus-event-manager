@@ -4,11 +4,11 @@ import { Registration } from '../registrations/registration.entity.js';
 import { UsersModule } from '../users/users.module.js';
 import { Event } from './event.entity.js';
 import { EventsService } from './events.service.js';
-import { EventsController, MyEventsController } from './events.controller.js';
+import { AdminEventsController, EventsController, MyEventsController } from './events.controller.js';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Event, Registration]), UsersModule],
   providers: [EventsService],
-  controllers: [EventsController, MyEventsController],
+  controllers: [EventsController, MyEventsController, AdminEventsController],
 })
 export class EventsModule {}

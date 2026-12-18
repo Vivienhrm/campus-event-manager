@@ -56,3 +56,8 @@ export interface MyEventDetail extends EventDetail {
   estimatedRevenue: number;
   registrants: { id: number; firstName: string; lastName: string; registeredAt: Date }[];
 }
+
+export interface AdminEventSummary extends EventSummary {
+  organizer: EventDetail['organizer'];
+  createdAt: Date;
+}
