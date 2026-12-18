@@ -7,6 +7,7 @@ import OrganizerRequestView from '../views/OrganizerRequestView.vue'
 export default createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
+    { path: '/mes-evenements/:id', name: 'my-event', component: () => import('../views/MyEventDetailView.vue') },
     { path: '/mes-evenements', name: 'my-events', component: () => import('../views/MyEventsView.vue') },
     { path: '/creer-evenement', name: 'create-event', component: () => import('../views/CreateEventView.vue') },
     { path: '/', name: 'home', component: HomeView },

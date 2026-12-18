@@ -51,6 +51,13 @@ onUnmounted(() => {
 </svg>
         Campus Event Manager
       </RouterLink>
+      <div v-if="auth.user" class="shortcuts">
+        <RouterLink to="/mes-inscriptions">Mes inscriptions</RouterLink>
+        <template v-if="auth.canCreateEvent">
+          <RouterLink to="/mes-evenements" :class="{ current: $route.name === 'my-event' }">Mes événements</RouterLink>
+          <RouterLink class="create" to="/creer-evenement">Créer un événement</RouterLink>
+        </template>
+      </div>
       <div id="profile" ref="profile" @keydown.esc="closeMenu">
         <button id="account" ref="trigger" :aria-label="'Compte · ' + role"
           aria-controls="panel" :aria-expanded="open" @click="open = !open">
@@ -60,9 +67,6 @@ onUnmounted(() => {
           <p id="identity">
             <span v-if="auth.user">{{ auth.user.firstName }} · </span>{{ role }}
           </p>
-          <RouterLink v-if="auth.user" to="/mes-inscriptions" @click="closeMenu">Mes inscriptions</RouterLink>
-          <RouterLink v-if="auth.canCreateEvent" to="/mes-evenements" @click="closeMenu">Mes événements</RouterLink>
-          <RouterLink v-if="auth.canCreateEvent" to="/creer-evenement" @click="closeMenu">Créer un événement</RouterLink>
           <RouterLink v-if="auth.user?.role === 'MEMBER'" to="/devenir-organisateur" @click="closeMenu">Devenir organisateur</RouterLink>
           <button v-if="auth.user" @click="logout">Se déconnecter</button>
           <template v-else>
@@ -194,4 +198,49 @@ button {
   text-decoration: underline;
 }
 
+
+.shortcuts {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2vw, 30px);
+  margin: 0 12px 0 auto;
+}
+.shortcuts a {
+  color: #155d4c;
+  text-decoration: none;
+  font: 600 15px/1.35 system-ui, sans-serif;
+  padding: 11px 0;
+  text-align: center;
+}
+.shortcuts a:hover, .shortcuts .router-link-active, .shortcuts .current {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.shortcuts .create {
+  background: #115c49;
+  color: white;
+  border-radius: 9px;
+  padding: 11px 16px;
+}
+.shortcuts .create:hover { background: #093e33; }
+#account { border: 0; }
+#panel { box-sizing: border-box; }
+
+@media (max-width: 990px) {
+  nav { flex-wrap: wrap; padding: 15px 0; }
+  .brand { max-width: calc(100% - 58px); }
+  .shortcuts {
+    order: 3;
+    width: 100%;
+    margin: 0;
+    justify-content: center;
+    border-top: 1px solid #d5dad1;
+    padding-top: 10px;
+  }
+}
+@media (max-width: 560px) {
+  .shortcuts { gap: 5px 16px; flex-wrap: wrap; }
+  .shortcuts a { font-size: 14px; padding: 8px 0; }
+  .shortcuts .create { flex-basis: 100%; }
+}
 </style>

@@ -73,7 +73,7 @@ watch([() => auth.token, () => auth.canCreateEvent, filter, retry],
         <article v-for="event in rows" :key="event.id">
           <div class="info">
             <span :class="event.status">{{ labels[event.status] }}</span>
-            <h2>{{ event.title }}</h2>
+            <h2><RouterLink :to="{ name: 'my-event', params: { id: event.id } }">{{ event.title }} →</RouterLink></h2>
             <time :datetime="event.startAt">{{ date.format(new Date(event.startAt)) }}</time>
             <p>{{ event.location }}</p>
           </div>
@@ -100,6 +100,9 @@ h1{font:normal clamp(2.2rem,6vw,3.3rem) Georgia,serif;margin:0}
 button,.create{font:inherit;font-weight:600;cursor:pointer;padding:.55rem 1rem;border:1px solid #99b4a9;border-radius:2rem;background:transparent;color:#155d4c}
 .create,button[aria-pressed=true],button:hover{background:#155d4c;color:white;border-color:#155d4c}
 .create{text-decoration:none;border-radius:9px;padding:.75rem 1.15rem}
+article{position:relative}
+h2 a{text-decoration:none}h2 a::after{content:"";position:absolute;inset:0;border-radius:16px}
+article:hover,article:focus-within{box-shadow:0 0 0 2px #23715d}
 article,section{background:white;border:1px solid #d5ded6;border-radius:16px;padding:clamp(1rem,3vw,1.6rem);margin-bottom:1rem}
 .info{flex:1 1 300px;min-width:0;overflow-wrap:anywhere}
 h2{font-size:1.25rem;line-height:1.25;margin:.75rem 0 .4rem}
