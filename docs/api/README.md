@@ -6,7 +6,7 @@ Référence commune backend / frontend. Toute modification se décide à deux et
 |---|---|---|
 | [auth.md](auth.md) | inscription, connexion, déconnexion, profil | US03, US04 |
 | [events.md](events.md) | consulter, rechercher, créer, modifier, annuler, valider des événements | US01, US02, US05, US10–US17 |
-| [registrations.md](registrations.md) | s'inscrire, se désister, mes inscriptions | US06–US08 |
+| [registrations.md](registrations.md) | s'inscrire, se désister, mes inscriptions à un évènement | US06–US08 |
 | [organizer-requests.md](organizer-requests.md) | demander le rôle organisateur, traiter les demandes | US09, US18, US19 |
 | [users.md](users.md) | gestion des rôles (bonus SuperAdmin) | US20, US21 |
 
@@ -113,5 +113,6 @@ Ces choix ne sont pas tranchés par les spécifications. Ils sont appliqués dan
 2. **Désistement possible jusqu'au début de l'événement.** La « modalité fixée par l'organisateur » (US07) demanderait une colonne de plus : bonus.
 3. **Annuler ≠ supprimer** : annuler passe le statut à `CANCELLED` (l'événement et ses inscrits restent, visibles par l'organisateur et les inscrits) ; supprimer efface l'événement et ses inscriptions.
 4. **Le public ne voit que les événements `APPROVED`**. Un événement `CANCELLED` disparaît de la liste publique, mais reste dans « mes inscriptions » avec son statut.
-5. **Une demande d'organisateur n'est pas un rôle** : c'est une ligne `PENDING` dans `organizer_requests`, l'utilisateur reste `MEMBER` jusqu'à l'acceptation.
-6. **Un changement de rôle révoque les jetons** de l'utilisateur concerné (il doit se reconnecter), pour que son nouveau rôle s'applique tout de suite.
+5. **Demander à devenir organisateur ne change pas le rôle** : plutôt qu'un rôle intermédiaire « requested », la demande est enregistrée à part (table `organizer_requests`), avec sa motivation et son statut. L'utilisateur reste `MEMBER` tant qu'un admin ne l'a pas acceptée.
+6. **La déconnexion ou le changement de rôle révoquent les jetons de l'utilisateur** : un jeton invalidé est refusé (401), même s'il n'a pas encore expiré.\
+Après un changement de rôle, l'utilisateur doit donc se reconnecter.

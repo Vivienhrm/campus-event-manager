@@ -2,7 +2,7 @@
 
 Ce livrable présente la partie backend de la plateforme d'événements du campus.
 
-Toutes les routes sont préfixées par **`/api`**. Le contrat d'API fait foi : [`docs/api/`](../docs/api/).
+Toutes les routes sont préfixées par **`/api`**. Le contrat d'API fait foi : [`docs/api/README.md`](../docs/api/README.md).
 
 ---
 
@@ -35,7 +35,7 @@ API directe : http://localhost:3000/api · via nginx : http://localhost:8080/api
 
 Pour notre contrat nous avons rédigé un **contrat d'api disponible ici** :
 
- *authentification* : &rarr;[`docs/api/auth.md`](../docs/api/auth.md)&larr; 
+ * *Contrat d'API* : &rarr;[`docs/api/README.md`](../docs/api/README.md)&larr;\
 
 Si vous souhaitez en savoir plus ou que vous voulez manipuler l'api nous vous invitons à y jeter un oeil.
 
