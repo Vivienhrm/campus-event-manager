@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EventActions from '../components/EventActions.vue'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import NavBar from '../components/NavBar.vue'
@@ -53,6 +54,10 @@ watch([() => auth.token, allowed, status, retry], async ([token, admin, filter],
 }, { immediate: true })
 const busy = ref(false)
 const notice = ref('')
+function refresh(message: string) {
+  notice.value = message
+  retry.value++
+}
 const decisionLabels: Record<Decision, string> = {
   APPROVED: 'Valider et publier',
   REJECTED: 'Refuser',
@@ -124,6 +129,7 @@ async function review(event: AdminEvent, decision: Decision) {
               <strong>{{ event.price ? euros.format(event.price) : 'Gratuit' }}</strong>
               <p>{{ event.capacity }} {{ event.capacity === 1 ? 'place' : 'places' }}</p>
             </div>
+            <EventActions admin :event="event" :disabled="busy" @refresh="refresh" />
             <div v-if="status === 'PENDING' && event.status === 'PENDING'" class="decisions">
               <button class="reject" :disabled="busy" @click="review(event, 'REJECTED')">Refuser</button>
               <button class="approve" :disabled="busy" @click="review(event, 'APPROVED')">Valider</button>

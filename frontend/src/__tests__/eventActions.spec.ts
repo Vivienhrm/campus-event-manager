@@ -28,3 +28,15 @@ describe('Modification d’un événement', () => {
     expect(() => changes(event, form, 3)).toThrow(/Aucune modification/)
   })
 })
+
+describe('Modification par un administrateur', () => {
+  const summary = { ...event, description: undefined }
+  it('conserve la description inconnue si le champ reste vide', () => {
+    expect(changes(summary, { ...form, description: '', location: 'Anglet' }, 2))
+      .toEqual({ location: 'Anglet' })
+  })
+  it('envoie une nouvelle description si elle est renseignée', () => {
+    expect(changes(summary, { ...form, description: 'Nouveau programme' }, 2))
+      .toEqual({ description: 'Nouveau programme' })
+  })
+})

@@ -11,12 +11,14 @@ export function localTime(iso: string) {
 }
 
 // Garder les secondes et le décalage d'origine pour les horaires non modifiés.
-export function changes(event: NewEvent, form: NewEvent, count: number) {
+type Editable = Omit<NewEvent, "description"> & { description?: string }
+export function changes(event: Editable, form: NewEvent, count: number) {
   const patch: Partial<NewEvent> = {}
   for (const key of ['title', 'description', 'location'] as const) {
     const value = form[key].trim()
+    if (key === 'description' && event.description == null && !value) continue
     if (!value || (key === 'title' && value.length < 3)) throw new Error('Vérifie le titre, la description et le lieu.')
-    if (value !== event[key].trim()) patch[key] = value
+    if (value !== event[key]?.trim()) patch[key] = value
   }
   if (!Number.isSafeInteger(form.capacity) || form.capacity < Math.max(1, count))
     throw new Error('La capacité doit couvrir toutes les inscriptions et prévoir au moins une place.')
