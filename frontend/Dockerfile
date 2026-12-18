@@ -4,6 +4,8 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
+ARG VITE_ENABLE_MOCKS=false
+ENV VITE_ENABLE_MOCKS=$VITE_ENABLE_MOCKS
 RUN npm run build-only
 
 # Stage 2: runtime, deliver built assets via nginx

@@ -4,9 +4,22 @@ import { createPinia } from 'pinia'
 import App from './App.vue'
 import router from './router'
 
-const app = createApp(App)
+async function startApp() {
+  if (import.meta.env.VITE_ENABLE_MOCKS === 'true')
+    {
+    const { worker } = await import('./mocks/browser')
 
-app.use(createPinia())
-app.use(router)
+    await worker.start({
+      onUnhandledRequest: 'bypass',
+    })
+  }
 
-app.mount('#app')
+  const app = createApp(App)
+
+  app.use(createPinia())
+  app.use(router)
+
+  app.mount('#app')
+}
+
+startApp()
