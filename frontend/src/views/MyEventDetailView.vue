@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EventActions from '../components/EventActions.vue'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import NavBar from '../components/NavBar.vue'
@@ -11,6 +12,11 @@ const route = useRoute()
 const router = useRouter()
 const event = ref<MyEventDetail | null>(null)
 const retry = ref(0)
+const notice = ref('')
+function refresh(message: string) {
+  notice.value = message
+  retry.value++
+}
 const error = ref('')
 const canRetry = ref(false)
 const labels = {
@@ -79,6 +85,8 @@ watch([() => route.params.id, () => auth.token, () => auth.canCreateEvent, retry
           <h1>{{ event.title }}</h1>
           <strong :class="event.status">{{ labels[event.status] }}</strong>
         </div>
+        <EventActions :key="event.id" :event="event" @refresh="refresh" />
+        <p v-if="notice" role="status">{{ notice }}</p>
         <div class="stats">
           <section>
             <h2>Inscriptions</h2>
