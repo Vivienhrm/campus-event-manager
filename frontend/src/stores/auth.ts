@@ -61,13 +61,29 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = result.user
   }
 
-  // ACTION : déconnexion
-  function logout() {
-    sessionStorage.removeItem(tokenKey)
+ function clearSession() {
+  sessionStorage.removeItem(tokenKey)
 
-    token.value = null
-    user.value = null
+  token.value = null
+  user.value = null
+}
+
+async function logout() {
+  try {
+    if (token.value) {
+      await api<void>('/auth/logout', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token.value}`
+        }
+      })
+    }
+  } catch {
+    console.warn('Impossible de confirmer la déconnexion côté serveur.')
+  } finally {
+    clearSession()
   }
+}
 
   // ACTION : restauration de la session
   async function restoreSession() {
@@ -81,9 +97,9 @@ export const useAuthStore = defineStore('auth', () => {
       })
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
-        logout()
-        return
-      }
+  clearSession()
+  return
+}
 
       throw error
     }

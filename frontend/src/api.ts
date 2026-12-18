@@ -15,6 +15,10 @@ export async function api<T>(
 ): Promise<T> {
   const response = await fetch(`${apiBase}${path}`, options)
 
+  if (response.status === 204) {
+  return undefined as T
+}
+
   if (!response.headers.get('content-type')?.includes('application/json')) {
     throw new ApiError(
       response.status,
