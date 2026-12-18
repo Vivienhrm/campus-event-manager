@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AdminTabs from '../components/AdminTabs.vue'
 import EventActions from '../components/EventActions.vue'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
@@ -97,6 +98,7 @@ async function review(event: AdminEvent, decision: Decision) {
     <NavBar />
     <main v-if="auth.user">
       <RouterLink to="/">← Retour à l’agenda</RouterLink>
+      <AdminTabs v-if="allowed" />
       <p class="tag">ADMINISTRATION</p>
       <h1>Modération des événements</h1>
       <section v-if="!allowed" role="alert">Cette page est réservée aux administrateurs.</section>
