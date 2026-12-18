@@ -47,6 +47,22 @@ Si vous souhaitez en savoir plus ou que vous voulez manipuler l'api nous vous in
 | `POST /api/auth/login` | US04 | public | ✅ |
 | `GET /api/users/me` | — | connecté (JWT) | ✅ |
 | `POST /api/auth/logout` | — | connecté (JWT) | ✅ |
+| `GET /api/events` | US01, US05 | public | ✅ |
+| `GET /api/events/:id` | US02 | public | ✅ |
+| `POST /api/events/:id/registrations` | US06 | connecté (JWT) | ✅ |
+| `DELETE /api/events/:id/registrations/me` | US07 | connecté (JWT) | ✅ |
+| `GET /api/users/me/registrations` | US08 | connecté (JWT) | ✅ |
+| `POST /api/organizer-requests` | US09 | connecté (JWT) | ✅ |
+| `GET /api/organizer-requests/me` | US09 | connecté (JWT) | ✅ |
+| `GET /api/admin/organizer-requests` | US18 | ADMIN+ | ✅ |
+| `PATCH /api/admin/organizer-requests/:id` | US19 | ADMIN+ | ✅ |
+| `PATCH /api/admin/events/:id/status` | US15, US16 | ADMIN+ | ✅ |
+| `POST /api/events` | US10 | ORGANIZER+ | ✅ |
+| `GET /api/users/me/events` | US12 | ORGANIZER+ | ✅ |
+| `GET /api/users/me/events/:id` | US13 | ORGANIZER+ | ✅ |
+| `PATCH /api/events/:id` | US11, US17 | propriétaire ou ADMIN+ | ✅ |
+| `POST /api/events/:id/cancel` | US11 | propriétaire ou ADMIN+ | ✅ |
+| `DELETE /api/events/:id` | US11, US17 | propriétaire ou ADMIN+ | ✅ |
 
 ### `POST /api/auth/register` — créer un compte (US03)
 

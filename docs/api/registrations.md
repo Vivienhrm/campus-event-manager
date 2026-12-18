@@ -58,6 +58,24 @@ L'inscription est refusée si l'événement n'est pas validé, a déjà commenc�
 | Événement complet | **409** | `"Event is full"` |
 | Événement déjà commencé ou passé | **409** | `"Event has already started"` |
 
+\
+**Exemples de réponses :**
+
+`Cas : Inscription réussie`\
+![alt text](registrations/register/registrations_register_201.png)
+
+`Cas : Déjà inscrit`\
+![alt text](registrations/register/registrations_register_already_registered.png)
+
+`Cas : Événement déjà commencé ou passé`\
+![alt text](registrations/register/registrations_register_started.png)
+
+`Cas : Événement non validé ou inexistant`\
+![alt text](registrations/register/registrations_register_not_found.png)
+
+`Cas : Sans jeton`\
+![alt text](registrations/register/registrations_register_missing_token.png)
+
 ## `DELETE /api/events/:id/registrations/me` — me désister d'un événement (US07)
 
 Accès : *connecté*
@@ -75,6 +93,19 @@ Le désistement est possible jusqu'au début de l'événement.
 | Pas de jeton, ou jeton invalide | **401** | `"Missing token"` / `"Invalid or expired token"` |
 | Pas inscrit à cet événement | **404** | `"Registration not found"` |
 | Événement déjà commencé ou passé | **409** | `"Event has already started"` |
+
+\
+**Exemples de réponses :**
+
+`Cas : Désistement réussi`\
+![alt text](registrations/unregister/registrations_unregister_204.png)
+
+`Cas : Pas inscrit à cet événement`\
+![alt text](registrations/unregister/registrations_unregister_not_found.png)
+
+
+`Cas : Sans jeton`\
+![alt text](registrations/unregister/registrations_unregister_missing_token.png)
 
 ## `GET /api/users/me/registrations` — mes inscriptions (US08)
 
@@ -95,3 +126,15 @@ La liste contient aussi les événements **annulés** après l'inscription, avec
 | Liste (éventuellement vide) | **200** | `Registration[]` |
 | `when` inconnu | **400** | `message` : liste des erreurs |
 | Pas de jeton, ou jeton invalide | **401** | `"Missing token"` / `"Invalid or expired token"` |
+
+\
+**Exemples de réponses :**
+
+`Cas : Inscriptions à venir`\
+![alt text](registrations/mine/registrations_mine_upcoming.png)
+
+`Cas : when inconnu`\
+![alt text](registrations/mine/registrations_mine_bad_when.png)
+
+`Cas : Sans jeton`\
+![alt text](registrations/mine/registrations_mine_missing_token.png)

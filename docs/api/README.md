@@ -80,23 +80,23 @@ Format Nest : `{ "statusCode", "message", "error" }` — `message` est une **lis
 | POST | `/api/auth/login` | public | US04 | ✅ |
 | POST | `/api/auth/logout` | connecté | US04 | ✅ |
 | GET | `/api/users/me` | connecté | US04 | ✅ |
-| GET | `/api/events` | public | US01, US05 | à faire |
-| GET | `/api/events/:id` | public | US02 | à faire |
-| POST | `/api/events/:id/registrations` | connecté | US06 | à faire |
-| DELETE | `/api/events/:id/registrations/me` | connecté | US07 | à faire |
-| GET | `/api/users/me/registrations` | connecté | US08 | à faire |
-| POST | `/api/organizer-requests` | connecté | US09 | à faire |
-| GET | `/api/organizer-requests/me` | connecté | US09 | à faire |
-| POST | `/api/events` | ORGANIZER+ | US10 | à faire |
-| GET | `/api/users/me/events` | ORGANIZER+ | US12 | à faire |
-| GET | `/api/users/me/events/:id` | ORGANIZER+ | US13 | à faire |
-| PATCH | `/api/events/:id` | propriétaire ou ADMIN+ | US11, US17 | à faire |
-| POST | `/api/events/:id/cancel` | propriétaire ou ADMIN+ | US11 | à faire |
-| DELETE | `/api/events/:id` | propriétaire ou ADMIN+ | US11, US17 | à faire |
+| GET | `/api/events` | public | US01, US05 | ✅ |
+| GET | `/api/events/:id` | public | US02 | ✅ |
+| POST | `/api/events/:id/registrations` | connecté | US06 | ✅ |
+| DELETE | `/api/events/:id/registrations/me` | connecté | US07 | ✅ |
+| GET | `/api/users/me/registrations` | connecté | US08 | ✅ |
+| POST | `/api/organizer-requests` | connecté | US09 | ✅ |
+| GET | `/api/organizer-requests/me` | connecté | US09 | ✅ |
+| POST | `/api/events` | ORGANIZER+ | US10 | ✅ |
+| GET | `/api/users/me/events` | ORGANIZER+ | US12 | ✅ |
+| GET | `/api/users/me/events/:id` | ORGANIZER+ | US13 | ✅ |
+| PATCH | `/api/events/:id` | propriétaire ou ADMIN+ | US11, US17 | ✅ |
+| POST | `/api/events/:id/cancel` | propriétaire ou ADMIN+ | US11 | ✅ |
+| DELETE | `/api/events/:id` | propriétaire ou ADMIN+ | US11, US17 | ✅ |
 | GET | `/api/admin/events` | ADMIN+ | US14, US17 | à faire |
-| PATCH | `/api/admin/events/:id/status` | ADMIN+ | US15, US16 | à faire |
-| GET | `/api/admin/organizer-requests` | ADMIN+ | US18 | à faire |
-| PATCH | `/api/admin/organizer-requests/:id` | ADMIN+ | US19 | à faire |
+| PATCH | `/api/admin/events/:id/status` | ADMIN+ | US15, US16 | ✅ |
+| GET | `/api/admin/organizer-requests` | ADMIN+ | US18 | ✅ |
+| PATCH | `/api/admin/organizer-requests/:id` | ADMIN+ | US19 | ✅ |
 | GET | `/api/superadmin/users` | SUPERADMIN | US20 (bonus) | à faire |
 | PATCH | `/api/superadmin/users/:id/role` | SUPERADMIN | US21 (bonus) | à faire |
 

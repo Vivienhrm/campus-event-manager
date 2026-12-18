@@ -2,10 +2,11 @@
 import dataSource from '../data-source.js';
 import type { Seeder } from './seeder.js';
 import { eventsSeeder } from './events.seeder.js';
+import { organizerRequestsSeeder } from './organizer-requests.seeder.js';
 import { usersSeeder } from './users.seeder.js';
 
 // Users before the events that reference them
-const seeders: Seeder[] = [usersSeeder, eventsSeeder];
+const seeders: Seeder[] = [usersSeeder, eventsSeeder, organizerRequestsSeeder];
 
 if (process.env.NODE_ENV === 'production') {
   console.error('Seed refused: NODE_ENV=production.');

@@ -80,6 +80,21 @@ Seuls les événements `APPROVED` sont renvoyés. Exemple : `GET /api/events?whe
 | `when` inconnu ou date mal formée | **400** | `message` : liste des erreurs |
 | Paramètre inconnu | **400** | `"property <paramètre> should not exist"` |
 
+\
+**Exemples de réponses :**
+
+`Cas : Événements à venir`\
+![alt text](events/list/events_list_upcoming_200.png)
+
+`Cas : Événements passés`\
+![alt text](events/list/events_list_past_200.png)
+
+`Cas : Recherche par mot-clé (exemple : devops)`\
+![alt text](events/list/events_list_search_200.png)
+
+`Cas : Paramètre invalide`\
+![alt text](events/list/events_list_invalid_param.png)
+
 ## `GET /api/events/:id` — détail d'un événement (US02)
 
 Accès : *public*
@@ -93,6 +108,18 @@ Réponses :
 | Événement `APPROVED` | **200** | `Event` |
 | `id` non numérique | **400** | `"Validation failed (numeric string is expected)"` |
 | Événement inexistant, ou pas `APPROVED` | **404** | `"Event not found"` |
+
+\
+**Exemples de réponses :**
+
+`Cas : Événement validé`\
+![alt text](events/detail/events_detail_200.png)
+
+`Cas : Événement non validé ou inexistant`\
+![alt text](events/detail/events_detail_not_found.png)
+
+`Cas : Identifiant non numérique`\
+![alt text](events/detail/events_detail_invalid_id.png)
 
 ## `POST /api/events` — créer un événement (US10)
 
@@ -122,6 +149,22 @@ L'événement est créé en `PENDING`, avec l'appelant comme organisateur. Il n'
 | Pas de jeton, ou jeton invalide | **401** | `"Missing token"` / `"Invalid or expired token"` |
 | Rôle `MEMBER` | **403** | `"Insufficient role"` |
 
+\
+**Exemples de réponses :**
+
+`Cas : Événement créé`\
+![alt text](events/create/events_create_201.png)
+
+`Cas : Dates invalides`\
+![alt text](events/create/events_create_invalid_dates.png)
+
+`Cas : Champ inconnu`\
+![alt text](events/create/events_create_unknown_field.png)
+
+`Cas : Rôle MEMBER`\
+![alt text](image.png)
+![alt text](events/create/events_create_insufficient_role.png)
+
 ## `GET /api/users/me/events` — mes événements et leur statut (US12)
 
 Accès : *ORGANIZER+*
@@ -142,6 +185,18 @@ Tri par `startAt` croissant. Chaque élément contient aussi `registrationsCount
 | `status` inconnu | **400** | `message` : liste des erreurs |
 | Pas de jeton, ou jeton invalide | **401** | `"Missing token"` / `"Invalid or expired token"` |
 | Rôle `MEMBER` | **403** | `"Insufficient role"` |
+
+\
+**Exemples de réponses :**
+
+`Cas : Mes événements`\
+![alt text](events/mine/events_mine_200.png)
+
+`Cas : Filtre par statut (ex : PENDING)`\
+![alt text](events/mine/events_mine_status_filter.png)
+
+`Cas : Rôle MEMBER`\
+![alt text](events/mine/events_mine_insufficient_role.png)
 
 ## `GET /api/users/me/events/:id` — détail de mon événement (US13)
 
@@ -172,6 +227,15 @@ L'événement est renvoyé quel que soit son statut, avec en plus :
 | Rôle `MEMBER` | **403** | `"Insufficient role"` |
 | Événement inexistant, ou pas le mien | **404** | `"Event not found"` |
 
+\
+**Exemples de réponses :**
+
+`Cas : Mon événement, avec ses inscrits`\
+![alt text](events/mine_detail/events_mine_detail_200.png)
+
+`Cas : Événement d'un autre organisateur`\
+![alt text](events/mine_detail/events_mine_detail_not_found.png)
+
 ## `PATCH /api/events/:id` — modifier un événement (US11, US17)
 
 Accès : *propriétaire de l'événement* ou *ADMIN+*
@@ -194,6 +258,15 @@ Réponses :
 | Événement annulé | **409** | `"Event is cancelled"` |
 | Capacité inférieure au nombre d'inscrits | **409** | `"Capacity below current registrations"` |
 
+\
+**Exemples de réponses :**
+
+`Cas : Modifié par l'organisateur (modification capacité et du prix)`\
+![alt text](events/update/events_update_200.png)
+
+`Cas : Ni propriétaire, ni admin`\
+![alt text](events/update/events_update_not_your_event.png)
+
 ## `POST /api/events/:id/cancel` — annuler un événement (US11)
 
 Accès : *propriétaire de l'événement* ou *ADMIN+*
@@ -212,6 +285,15 @@ Le statut passe à `CANCELLED`. L'événement et ses inscriptions sont conservé
 | Événement inexistant | **404** | `"Event not found"` |
 | Déjà annulé, ou déjà commencé | **409** | `"Event cannot be cancelled"` |
 
+\
+**Exemples de réponses :**
+
+`Cas : Événement annulé`\
+![alt text](events/cancel/events_cancel_200.png)
+
+`Cas : Déjà annulé ou commencé`\
+![alt text](events/cancel/events_cancel_cannot_cancel.png)
+
 ## `DELETE /api/events/:id` — supprimer un événement (US11, US17)
 
 Accès : *propriétaire de l'événement* ou *ADMIN+*
@@ -228,6 +310,15 @@ Supprime l'événement **et toutes ses inscriptions** (cascade).
 | Pas de jeton, ou jeton invalide | **401** | `"Missing token"` / `"Invalid or expired token"` |
 | Ni propriétaire, ni admin | **403** | `"Not your event"` |
 | Événement inexistant | **404** | `"Event not found"` |
+
+\
+**Exemples de réponses :**
+
+`Cas : Événement supprimé`\
+![alt text](events/delete/events_delete_204.png)
+
+`Cas : Ni propriétaire, ni admin`\
+![alt text](events/delete/events_delete_not_your_event.png)
 
 ## `GET /api/admin/events` — tous les événements, file de validation (US14, US17)
 

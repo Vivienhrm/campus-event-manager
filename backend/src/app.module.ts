@@ -5,6 +5,9 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { UsersModule } from './users/users.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { EventsModule } from './events/events.module.js';
+import { RegistrationsModule } from './registrations/registrations.module.js';
+import { OrganizerRequestsModule } from './organizer-requests/organizer-requests.module.js';
 
 @Module({
   imports: [
@@ -18,12 +21,16 @@ import { AuthModule } from './auth/auth.module.js';
         username: config.get<string>('MYSQL_USER'),
         password: config.get<string>('MYSQL_PASSWORD'),
         database: config.get<string>('MYSQL_DATABASE'),
+        timezone: 'Z',
         autoLoadEntities: true,
         synchronize: false,
       }),
     }),
     UsersModule,
     AuthModule,
+    EventsModule,
+    RegistrationsModule,
+    OrganizerRequestsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
